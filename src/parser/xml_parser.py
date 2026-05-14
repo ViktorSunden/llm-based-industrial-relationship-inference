@@ -1,0 +1,23 @@
+
+
+from lxml import etree
+
+def load_xml_file(file_path: str):
+    return etree.parse(file_path)
+
+def print_xml_element(element):
+    print(etree.tostring(element, pretty_print=True).decode('utf-8'))
+
+def parse_xml_string(xml_string):
+    return etree.fromstring(xml_string)
+
+def save_xml_file(data, file_path: str):
+    with open(file_path, 'wb') as file:
+        file.write(
+            etree.tostring(
+                data, 
+                pretty_print=True,
+                xml_declaration=True,
+                encoding='UTF-8'
+                )
+            )
