@@ -1,14 +1,28 @@
 
 from src.parser import *
+from src.preprocessing import *
 
-def main():
+import argparse
 
-    json_data = load_json_file('data/test.json')
+def main(input_file):
+
+    json_data = load_json_file(input_file)
     print(json_data)
 
-    xml_data = load_xml_file('data/test.xml')
-    print_xml_element(xml_data)
+    json_preprocessed_text = json_preprocess_text(json_data, input_file)
+    print(json_preprocessed_text)
 
 
 if __name__ == "__main__":
-    main()
+
+    parser = argparse.ArgumentParser(description="Provenance Graph AI - JSON Preprocessing")
+
+    parser.add_argument(
+        '--input',
+        required=True,
+        help='Path to the input JSON file'
+    )
+
+    args = parser.parse_args()
+
+    main(args.input)
