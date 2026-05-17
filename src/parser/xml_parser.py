@@ -3,7 +3,8 @@
 from lxml import etree
 
 def load_xml_file(file_path: str):
-    return etree.parse(file_path)
+    data = etree.parse(file_path)
+    return data.getroot()
 
 def print_xml_element(element):
     print(etree.tostring(element, pretty_print=True).decode('utf-8'))
