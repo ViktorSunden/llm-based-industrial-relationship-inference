@@ -6,7 +6,7 @@ def load_json_file(file_path: str):
 
         with open(file_path, 'r') as file:
             json_data = json.load(file)
-            print (f"Successfully loaded JSON file: {file_path}")
+            print (f"\nSuccessfully loaded JSON file: {file_path}")
         return json_data
     except FileNotFoundError:
         print(f"File not found: {file_path}")

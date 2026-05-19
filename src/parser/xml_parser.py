@@ -3,8 +3,18 @@
 from lxml import etree
 
 def load_xml_file(file_path: str):
-    data = etree.parse(file_path)
-    return data.getroot()
+    try:
+        data = etree.parse(file_path)
+        root = data.getroot()
+        print(f"\nSuccessfully loaded XML file: {file_path}")
+        return root
+    except FileNotFoundError:
+        print(f"File not found: {file_path}")
+        return None
+    except Exception as e:
+        print(f"Error occurred while loading XML file: {file_path}")
+        print(f"Error: {e}")
+        return None
 
 def print_xml_element(element):
     print(etree.tostring(element, pretty_print=True).decode('utf-8'))

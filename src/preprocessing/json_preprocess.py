@@ -45,7 +45,4 @@ def json_preprocess_text(json_data, input_file):
 
     flat_items = flatten_json(json_data)
 
-    for item in flat_items:
-        print(item)
-
     return flat_items

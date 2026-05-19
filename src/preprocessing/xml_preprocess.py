@@ -41,9 +41,6 @@ def flatten_xml(element, path=""):
 
 def xml_preprocess_text(xml_data, input_file):
 
-    provenance_lines = flatten_xml(xml_data)
-
-    for line in provenance_lines:
-        print(line)
+    flat_items = flatten_xml(xml_data)
     
-    return provenance_lines
+    return flat_items
