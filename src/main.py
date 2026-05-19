@@ -12,10 +12,12 @@ def main(input_file):
         json_preprocessed_text = json_preprocess_text(json_data, input_file)
         print(json_preprocessed_text)
 
+
+
+
     elif input_file.endswith('.xml'):
         xml_data = load_xml_file(input_file)
         xml_preprocessed_text = xml_preprocess_text(xml_data, input_file)
-        
 
 
 if __name__ == "__main__":
@@ -25,7 +27,7 @@ if __name__ == "__main__":
     parser.add_argument(
         '--input',
         required=True,
-        help='Path to the input JSON file'
+        help='Path to the input JSON/XML file'
     )
 
     args = parser.parse_args()

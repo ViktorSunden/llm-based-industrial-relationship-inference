@@ -1,6 +1,7 @@
+from src.types.preprocessing import FlatItem
+from typing import List
 
-
-def flatten_json(data, parent_key=""):
+def flatten_json(data, parent_key="") -> List[FlatItem]:
     items = []
 
     if isinstance(data, dict):
@@ -16,7 +17,6 @@ def flatten_json(data, parent_key=""):
     else:
         items.append((parent_key, data))
 
-    print (f"Flattened items: {items}")
     return items
 
 def format_provenance_block(flat_items, source_name="JSON (unknown)", entity_name=None):
@@ -45,6 +45,7 @@ def json_preprocess_text(json_data, input_file):
 
     flat_items = flatten_json(json_data)
 
-    text = format_provenance_block(flat_items, source_name=f"{input_file} (JSON)")
+    for item in flat_items:
+        print(item)
 
-    return text
+    return flat_items
