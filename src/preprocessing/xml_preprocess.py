@@ -42,5 +42,5 @@ def flatten_xml(element, path=""):
 def xml_preprocess_text(xml_data, input_file):
 
     flat_items = flatten_xml(xml_data)
-    
+
     return flat_items

@@ -1,5 +1,4 @@
 
-from collections import defaultdict
 
 from src.parser import load_json_file, load_xml_file
 from src.preprocessing import json_preprocess_text, xml_preprocess_text
@@ -41,6 +40,10 @@ def process_file(file_path: Path):
         return xml_preprocessed_text
 
 def main(args):
+
+    if not args.input and not args.input_dir:
+        print("Error: Please provide at least one input file or an input directory.")
+        return
 
     files = collect_files(args.input, args.input_dir)
 
