@@ -2,10 +2,10 @@
 
 from lxml import etree
 
-def load_xml_file(file_path: str):
+def load_xml_file(file_path: str) -> etree._Element | None:
     try:
         data = etree.parse(file_path)
-        root = data.getroot()
+        root: etree._Element = data.getroot()
         print(f"\nSuccessfully loaded XML file: {file_path}")
         return root
     except FileNotFoundError:
@@ -16,13 +16,13 @@ def load_xml_file(file_path: str):
         print(f"Error: {e}")
         return None
 
-def print_xml_element(element):
+def print_xml_element(element: etree._Element):
     print(etree.tostring(element, pretty_print=True).decode('utf-8'))
 
-def parse_xml_string(xml_string):
+def parse_xml_string(xml_string: str):
     return etree.fromstring(xml_string)
 
-def save_xml_file(data, file_path: str):
+def save_xml_file(data: etree._Element, file_path: str):
     with open(file_path, 'wb') as file:
         file.write(
             etree.tostring(

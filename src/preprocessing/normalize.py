@@ -1,10 +1,35 @@
 from src.types.preprocessing import FlatItemList
 from datetime import datetime
 
+def normalize_value(value):
+    if not isinstance(value, str):
+        return value
+
+    v = value.strip()
+
+    # bool
+    if v.lower() in {"true", "false"}:
+        return v.lower() == "true"
+
+    # int
+    try:
+        if v.isdigit() or (v.startswith("-") and v[1:].isdigit()):
+            return int(v)
+    except:
+        pass
+
+    # float
+    try:
+        if "." in v:
+            return float(v)
+    except:
+        pass
+
+    return v
+
 def is_date(value):
     if not isinstance(value, str):
         return False
-
     try:
         datetime.fromisoformat(value)
         return True
@@ -29,9 +54,10 @@ def get_value_type(value):
     else:
         return "unknown"
 
-def normalize_keys(text: FlatItemList) -> FlatItemList:
-    normalized = []
+def get_key_types(text: FlatItemList) -> FlatItemList:
+    normalized: FlatItemList = []
     for key, value in text:
-        value_type = get_value_type(value)
-        normalized.append((key, value_type))
+        normal_value = normalize_value(value)
+        value_type = get_value_type(normal_value)
+        normalized.append((key, value, value_type))
     return normalized

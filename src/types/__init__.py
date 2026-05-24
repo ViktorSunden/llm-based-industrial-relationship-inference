@@ -1,8 +1,9 @@
 
 
-from .preprocessing import *
+from .preprocessing import FlatItem, FlatItemList, ChunkedItemList
 
-all = [
+__all__ = [
     'FlatItem',
-    'FlatItemList'
+    'FlatItemList',
+    'ChunkedItemList'
 ]

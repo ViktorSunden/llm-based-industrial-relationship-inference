@@ -1,7 +1,7 @@
 
 import json
 
-def load_json_file(file_path: str):
+def load_json_file(file_path: str) -> dict | list | None:
     try:
 
         with open(file_path, 'r') as file:
@@ -10,10 +10,10 @@ def load_json_file(file_path: str):
         return json_data
     except FileNotFoundError:
         print(f"File not found: {file_path}")
-        return {}
+        return None
     except json.JSONDecodeError:
         print(f"Invalid JSON in file: {file_path}")
-        return {}
+        return None
 
 def parse_json_string(json_string):
     return json.loads(json_string)

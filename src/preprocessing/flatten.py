@@ -1,9 +1,31 @@
+
+
 from collections import defaultdict
+from lxml import etree
+from src.types.preprocessing import FlatItemList
 
-def flatten_xml(element, path=""):
-    items = []
+def flatten_json(data: dict | list, parent_key="") -> FlatItemList:
+    items: FlatItemList = []
 
-    # ---- correct path handling (NO re-adding tag) ----
+    if isinstance(data, dict):
+        for k, v in data.items():
+            new_key = f"{parent_key}.{k}" if parent_key else k
+            items.extend(flatten_json(v, new_key))
+
+    elif isinstance(data, list):
+        for i, v in enumerate(data):
+            new_key = f"{parent_key}[{i}]"
+            items.extend(flatten_json(v, new_key))
+
+    else:
+        items.append((parent_key, data))
+
+    return items
+
+
+def flatten_xml(element: etree._Element, path="") -> FlatItemList:
+    items: FlatItemList = []
+
     current = path if path else element.tag
 
     # ---- attributes ----
@@ -38,9 +60,3 @@ def flatten_xml(element, path=""):
         items.extend(flatten_xml(child, child_path))
 
     return items
-
-def xml_preprocess_text(xml_data, input_file):
-
-    flat_items = flatten_xml(xml_data)
-
-    return flat_items

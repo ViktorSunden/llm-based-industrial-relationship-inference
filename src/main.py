@@ -1,7 +1,8 @@
 
 
 from src.parser import load_json_file, load_xml_file
-from src.preprocessing import json_preprocess_text, xml_preprocess_text
+from src.preprocessing import preprocess_text
+from src.llm import generate_response
 
 from pathlib import Path
 import argparse
@@ -26,18 +27,20 @@ def collect_files(input_files=None, input_dir=None):
 
 
 def process_file(file_path: Path):
+
+    data = None
     
     if file_path.suffix == '.json':
-        json_data = load_json_file(file_path)
-        json_preprocessed_text = json_preprocess_text(json_data, file_path)
-
-        return json_preprocessed_text
+        data = load_json_file(file_path)
 
     elif file_path.suffix == '.xml':
-        xml_data = load_xml_file(file_path)
-        xml_preprocessed_text = xml_preprocess_text(xml_data, file_path) 
+        data = load_xml_file(file_path)
 
-        return xml_preprocessed_text
+    if data is None:
+        print(f"Skipping file due to loading error: {file_path}")
+        return []
+    
+    return preprocess_text(data)
 
 def main(args):
 
@@ -51,13 +54,14 @@ def main(args):
         {"file": file, "data": process_file(file)}
         for file in files
     ]
-    
+
     for item in processed_data:
         print(f"\nProcessed data for {item['file']}:")
         print("")
+
         for line in item['data']:
             print(line)
-    
+  
     return processed_data
 
 
@@ -74,7 +78,7 @@ if __name__ == "__main__":
     parser.add_argument(
         '--input_dir',
         type=str,
-        help='Directory containing input files (JSON or XML)'
+        help='Directories containing input files (JSON or XML)'
     )
 
     args = parser.parse_args()

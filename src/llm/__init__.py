@@ -1,6 +1,6 @@
 
 from .api import generate_response
 
-all = [
+__all__ = [
     'generate_response',
 ]
