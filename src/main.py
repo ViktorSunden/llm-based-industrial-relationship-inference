@@ -4,13 +4,13 @@ from src.chunking.window_chunking import windowChunking
 from src.preprocessing.parser import load_json_file, load_xml_file
 from src.preprocessing import preprocess_text
 
-from src.entity_registration.entity_register import create_entity_registration
+from src.entity_registration.entity_register import create_entity_registry, save_registry_json, extract_registry_json
+from src.entity_registration.models import EntityRegistry
 
 from typing import List
 from pathlib import Path
 import argparse
 from src.preprocessing.models import FileData
-from src.entity_registration.models import EntityRegisteration
 
 def collect_files(input_files=None, input_dir=None):
     files = []
@@ -56,6 +56,7 @@ def main(args):
     if not args.input and not args.input_dir:
         print("Error: Please provide at least one input file or an input directory.")
         return
+    
 
     files = collect_files(args.input, args.input_dir)
 
@@ -63,14 +64,23 @@ def main(args):
         process_file(file_path) for file_path in files
     ]
 
-    entity_registers: List[EntityRegisteration] = []
+    entity_registers: List[EntityRegistry] = [
+        extract_registry_json(f.id_hash)
+        for f in processed_files
+    ]
+    
+
+    """
+
+    entity_registers = []
 
     # --- Build registries ---
     for file in processed_files:
 
-        register = create_entity_registration(file)
+        register = create_entity_registry(file)
         entity_registers.append(register)
 
+    """
     # --- Print results ---
     for register in entity_registers:
 
@@ -98,6 +108,10 @@ def main(args):
         print("\nDocument Entity Index:")
         for doc_id, entities in register.document_entity_by_index.items():
             print(f"- {doc_id}: {len(entities)} entities")
+
+        #save_registry_json(register)
+        
+    
 
 
 if __name__ == "__main__":

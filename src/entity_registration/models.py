@@ -27,6 +27,8 @@ class Entity:
         value = f"{document_id}:{source_path}"
 
         return hashlib.sha256(value.encode("utf-8")).hexdigest()
+    
+    
 
 @dataclass
 class Attribute:
@@ -35,9 +37,8 @@ class Attribute:
     value: Any
 
 
-
 @dataclass
-class EntityRegisteration:
+class EntityRegistry:
 
     document_id: str
 
@@ -88,9 +89,8 @@ class EntityRegisteration:
             return self.get_entity_by_id(entity_id)
         return None
     
-    def get_entities_by_document(self, document_id: str) -> List[Entity]:
-
-        entity_ids = self.document_entity_by_index.get(document_id, [])
-
-        return [self.entities[entity_id] for entity_id in entity_ids]
+    def get_entities(self) -> List[Entity]:
+        return list(self.entities.values())
     
+    def get_document_id(self) -> str:
+        return self.document_id
