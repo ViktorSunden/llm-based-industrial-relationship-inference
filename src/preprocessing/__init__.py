@@ -1,6 +1,8 @@
 
-from .preprocess import preprocess_text
+from .normalization.processText import preprocess_text
+from .models import FileData
 
 __all__ = [
-    'preprocess_text'
+    'preprocess_text',
+    'FileData'
 ]

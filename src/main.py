@@ -1,11 +1,16 @@
 
 
-from src.parser import load_json_file, load_xml_file
+from src.chunking.window_chunking import windowChunking
+from src.preprocessing.parser import load_json_file, load_xml_file
 from src.preprocessing import preprocess_text
-from src.llm import generate_response
 
+from src.entity_registration.entity_register import create_entity_registration
+
+from typing import List
 from pathlib import Path
 import argparse
+from src.preprocessing.models import FileData
+from src.entity_registration.models import EntityRegisteration
 
 def collect_files(input_files=None, input_dir=None):
     files = []
@@ -26,7 +31,7 @@ def collect_files(input_files=None, input_dir=None):
     return files
 
 
-def process_file(file_path: Path):
+def process_file(file_path: Path) -> FileData:
 
     data = None
     
@@ -38,9 +43,13 @@ def process_file(file_path: Path):
 
     if data is None:
         print(f"Skipping file due to loading error: {file_path}")
-        return []
+        return None
+
+    file_data = FileData(file_path, data)
+
+    preprocess_text(file_data)
     
-    return preprocess_text(data)
+    return file_data
 
 def main(args):
 
@@ -50,19 +59,45 @@ def main(args):
 
     files = collect_files(args.input, args.input_dir)
 
-    processed_data = [
-        {"file": file, "data": process_file(file)}
-        for file in files
+    processed_files: List[FileData] = [
+        process_file(file_path) for file_path in files
     ]
 
-    for item in processed_data:
-        print(f"\nProcessed data for {item['file']}:")
-        print("")
+    entity_registers: List[EntityRegisteration] = []
 
-        for line in item['data']:
-            print(line)
-  
-    return processed_data
+    # --- Build registries ---
+    for file in processed_files:
+
+        register = create_entity_registration(file)
+        entity_registers.append(register)
+
+    # --- Print results ---
+    for register in entity_registers:
+
+        print("\n" + "=" * 80)
+        print(f"Register for document_id: {register.document_id}")
+        print("=" * 80)
+
+        print("\nEntities:")
+        for entity_id, entity in register.entities.items():
+            print(f"- {entity_id}")
+            print(f"  path: {entity.source_path}")
+            print(f"  root: {entity.root_entity_id}")
+            print(f"  parent: {entity.parent_entity_id}")
+            print(f"  attributes: {[ (a.name, a.value) for a in entity.attributes ]}")
+            print()
+
+        print("Path Index:")
+        for (doc_id, path), entity_id in register.path_index.items():
+            print(f"- {path} → {entity_id}")
+
+        print("\nRoot Entities:")
+        for doc_id, roots in register.root_entities.items():
+            print(f"- {doc_id}: {roots}")
+
+        print("\nDocument Entity Index:")
+        for doc_id, entities in register.document_entity_by_index.items():
+            print(f"- {doc_id}: {len(entities)} entities")
 
 
 if __name__ == "__main__":
