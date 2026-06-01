@@ -9,10 +9,6 @@ class Entity:
     entity_id: str
     document_id: str
 
-    source_path: str
-    root_path: str
-    relative_path: str
-
     root_entity_id: str
     parent_entity_id: str | None
 
@@ -22,11 +18,8 @@ class Entity:
         return self.entity_id == self.root_entity_id
     
     @staticmethod
-    def create_entity_id(document_id: str, source_path: str) -> str:
-
-        value = f"{document_id}:{source_path}"
-
-        return hashlib.sha256(value.encode("utf-8")).hexdigest()
+    def create_entity_id(source_path: str) -> str:
+        return source_path
     
     
 
@@ -46,8 +39,6 @@ class EntityRegistry:
 
     document_entity_by_index: Dict[str, List[str]] = field(default_factory=dict)
 
-    path_index: Dict[tuple[str, str], str] = field(default_factory=dict)
-
     root_entities: Dict[str, List[str]] = field(default_factory=dict)
 
     def add_entity(self, entity: Entity):
@@ -60,10 +51,6 @@ class EntityRegistry:
         self.document_entity_by_index.setdefault(
             entity.document_id, []
         ).append(entity.entity_id)
-
-        self.path_index[
-            (entity.document_id, entity.source_path)
-        ] = entity.entity_id
 
         if entity.is_root():
             self.root_entities.setdefault(

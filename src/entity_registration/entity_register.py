@@ -41,19 +41,13 @@ def serialize_entities(registry: EntityRegistry) -> dict:
                 "entity_id": e.entity_id,
                 "root_entity_id": e.root_entity_id,
                 "parent_entity_id": e.parent_entity_id,
-                "source_path": e.source_path,
-                "root_path": e.root_path,
-                "relative_path": e.relative_path,
                 "attributes": [
                     {"name": a.name, "value": a.value}
                     for a in e.attributes
                 ]
             }
             for e in entities
-        ],
-        "entity_index": {
-            e.source_path: e.entity_id for e in entities
-        }        
+        ],     
     }
 
 def save_registry_json(registry: EntityRegistry):
@@ -105,9 +99,6 @@ def extract_registry_json(document_id: str) -> EntityRegistry | None:
                 document_id=document_id,
                 root_entity_id=e["root_entity_id"],
                 parent_entity_id=e["parent_entity_id"],
-                source_path=e["source_path"],
-                root_path=e["root_path"],
-                relative_path=e["relative_path"],
                 attributes=attributes
             )
             

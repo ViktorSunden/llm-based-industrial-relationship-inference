@@ -53,7 +53,6 @@ def identify_entities(file: FileData) -> List[Entity]:
     ):
 
         entity_id = Entity.create_entity_id(
-            document_id,
             parent_path
         )
 
@@ -69,13 +68,8 @@ def identify_entities(file: FileData) -> List[Entity]:
             entity_id=entity_id,
             document_id=document_id,
 
-            source_path=parent_path,
-
             root_entity_id=entity_id,
             parent_entity_id=None,
-
-            root_path=parent_path,
-            relative_path="",
 
             attributes=attributes
         )
@@ -95,6 +89,5 @@ def identify_entities(file: FileData) -> List[Entity]:
 
             entity.parent_entity_id = parent.entity_id
             entity.root_entity_id = parent.root_entity_id
-            entity.root_path = parent.root_path
 
     return list(entities.values())

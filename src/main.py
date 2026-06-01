@@ -64,13 +64,15 @@ def main(args):
         process_file(file_path) for file_path in files
     ]
 
+    """
+
     entity_registers: List[EntityRegistry] = [
         extract_registry_json(f.id_hash)
         for f in processed_files
     ]
     
-
     """
+    
 
     entity_registers = []
 
@@ -80,9 +82,12 @@ def main(args):
         register = create_entity_registry(file)
         entity_registers.append(register)
 
-    """
+    
     # --- Print results ---
     for register in entity_registers:
+
+        if register is None:
+            continue
 
         print("\n" + "=" * 80)
         print(f"Register for document_id: {register.document_id}")
@@ -91,15 +96,10 @@ def main(args):
         print("\nEntities:")
         for entity_id, entity in register.entities.items():
             print(f"- {entity_id}")
-            print(f"  path: {entity.source_path}")
             print(f"  root: {entity.root_entity_id}")
             print(f"  parent: {entity.parent_entity_id}")
             print(f"  attributes: {[ (a.name, a.value) for a in entity.attributes ]}")
             print()
-
-        print("Path Index:")
-        for (doc_id, path), entity_id in register.path_index.items():
-            print(f"- {path} → {entity_id}")
 
         print("\nRoot Entities:")
         for doc_id, roots in register.root_entities.items():
@@ -109,7 +109,7 @@ def main(args):
         for doc_id, entities in register.document_entity_by_index.items():
             print(f"- {doc_id}: {len(entities)} entities")
 
-        #save_registry_json(register)
+        save_registry_json(register)
         
     
 
