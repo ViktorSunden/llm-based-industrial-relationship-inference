@@ -17,10 +17,8 @@ def create_window_prompt(chunkpair: ChunkPair) -> Prompt:
 
     chunk2: Chunk = chunkpair.chunk2
 
-    
-
     prompt = f"""
-    You are given two chunks made up of key, value pairs
+    You are given two chunks of key, value pairs
 
     Your task:
     - Identify ONLY relationships between Chunk 1 and Chunk 2.

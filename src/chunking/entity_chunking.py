@@ -70,7 +70,7 @@ def greedy_entity_chunking(entities: List[Entity], document_id: str, chunk_size:
         if current_chunk_size + content_length > chunk_size:
             # Start a new chunk
             print(f"Creating chunk {chunk_id} with size {current_chunk_size}")
-            chunk_list.append(Chunk(chunk_id=document_id + ":" + str(chunk_id), document_id=document_id, content=chunk_content))
+            chunk_list.append(Chunk(id=document_id + ":" + str(chunk_id), document_id=document_id, content=chunk_content))
             chunk_id += 1
             chunk_content = ""
             current_chunk_size = 0
@@ -81,11 +81,11 @@ def greedy_entity_chunking(entities: List[Entity], document_id: str, chunk_size:
 
     if chunk_content:
         print(f"Creating chunk {chunk_id} with size {current_chunk_size}")
-        chunk_list.append(Chunk(chunk_id=document_id + ":" + str(chunk_id), document_id=document_id, content=chunk_content))
+        chunk_list.append(Chunk(id=document_id + ":" + str(chunk_id), document_id=document_id, content=chunk_content))
         chunk_id += 1
 
     chunk_ids: List[str] = [
-        chunk.chunk_id
+        chunk.id
         for chunk in chunk_list
     ]
 

@@ -8,13 +8,14 @@ from src.preprocessing import preprocess_text
 
 from src.entity_registration.entity_register import create_entity_registry, save_registry_json, extract_registry_json
 
-from src.llm.prompt.window_prompt import create_window_prompt
+from src.llm.prompt import create_window_prompt, create_entity_prompt
 from src.llm.handler import llm_handler
 
 from src.types.entity import Entity, EntityRegistry
 from src.types.preprocessing import FileData
 from src.types.chunking import Chunk, ChunkedItemList, ChunkPair
 from src.types.llm import Prompt, Response
+from src.config import ChunkingMethod
 
 from typing import List
 from pathlib import Path
@@ -84,18 +85,18 @@ def main(args):
         process_file(file_path) for file_path in files
     ]
 
+    """
     chunk_doc1: ChunkedItemList = windowChunking(processed_files[0])
     chunk_doc2: ChunkedItemList = windowChunking(processed_files[1])
 
     chunkpairs:List[ChunkPair] = create_chunkpairs(chunks1=chunk_doc1, chunks2=chunk_doc2)
-
-    responses: List[Response] = llm_handler(chunkpairs)
+    responses: List[Response] = llm_handler(chunkpairs, "window")
 
     for idx,response in enumerate(responses):
         print(f"Response {idx}:")
         print(response)
         print("")
-
+    
     """
 
     entity_registers: List[EntityRegistry] = [
@@ -104,32 +105,9 @@ def main(args):
     ]
 
     if not entity_registers:
-        print("No entity registers found. Exiting.")
+        print("No entity registers found.")
         return
     
-    chunked_entities: List[EntityChunkedList] = []
-
-    chunk_size = 25
-    
-    for register in entity_registers:
-        if register is None:
-            continue
-
-        chunked_entities.append(entityChunking(register, chunk_size=chunk_size))
-    
-    
-    for document_chunks in chunked_entities:
-        print(f"\nChunks with size bound {chunk_size} for Document ID: {document_chunks.document_id}")
-        for chunk in document_chunks.chunks:
-            print(f"Chunk ID: {chunk.chunk_id}")
-            for line in chunk.content.splitlines():
-                print(f"  {line}")
-    """
-    
-
-
-    """
-
     entity_registers = []
 
     # --- Build registries ---
@@ -138,37 +116,20 @@ def main(args):
         register = create_entity_registry(file)
         entity_registers.append(register)
 
-    
-    # --- Print results ---
-    for register in entity_registers:
-
-        if register is None:
-            continue
-
-        print("\n" + "=" * 80)
-        print(f"Register for document_id: {register.document_id}")
-        print("=" * 80)
-
-        print("\nEntities:")
-        for entity_id, entity in register.entities.items():
-            print(f"- {entity_id}")
-            print(f"  root: {entity.root_entity_id}")
-            print(f"  parent: {entity.parent_entity_id}")
-            print(f"  attributes: {[ (a.name, a.value) for a in entity.attributes ]}")
-            print()
-
-        print("\nRoot Entities:")
-        for doc_id, roots in register.root_entities.items():
-            print(f"- {doc_id}: {roots}")
-
-        print("\nDocument Entity Index:")
-        for doc_id, entities in register.document_entity_by_index.items():
-            print(f"- {doc_id}: {len(entities)} entities")
-
         save_registry_json(register)
-        """
     
+    chunks_doc1: ChunkedItemList = entityChunking(entity_registers[0])
+    chunks_doc2: ChunkedItemList = entityChunking(entity_registers[1])
 
+    chunkpairs:List[ChunkPair] = create_chunkpairs(chunks1=chunks_doc1, chunks2=chunks_doc2)
+    """
+    responses: List[Response] = llm_handler(chunkpairs, "entity")
+
+    for idx,response in enumerate(responses):
+        print(f"Response {idx}:")
+        print(response)
+        print("")
+    """
 
 if __name__ == "__main__":
 
