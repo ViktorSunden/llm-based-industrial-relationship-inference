@@ -10,7 +10,7 @@ from typing import List
 class Chunk:
     id: str
     document_id: str
-    content: FlatItemList
+    content: FlatItemList | str
 
 
 @dataclass
@@ -19,25 +19,9 @@ class ChunkedItemList:
     document_id: str
     chunks: List[Chunk]
 
-@dataclass
-class EntityChunk:
-    chunk_id: str
-    document_id: str
-    content: str
-
-@dataclass
-class EntityChunkedList:
-
-    document_id: str
-    chunks: List[EntityChunk]
-
 
 @dataclass
 class ChunkPair:
     chunk1: Chunk
     chunk2: Chunk
 
-@dataclass
-class EntityChunkPair:
-    chunk1: EntityChunk
-    chunk2: EntityChunk

@@ -13,7 +13,7 @@ from src.llm.handler import llm_handler
 
 from src.types.entity import Entity, EntityRegistry
 from src.types.preprocessing import FileData
-from src.types.chunking import Chunk, ChunkedItemList, EntityChunk, EntityChunkedList, ChunkPair
+from src.types.chunking import Chunk, ChunkedItemList, ChunkPair
 from src.types.llm import Prompt, Response
 
 from typing import List

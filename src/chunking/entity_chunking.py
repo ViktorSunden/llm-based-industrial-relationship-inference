@@ -1,11 +1,11 @@
 
 from typing import Dict, List, Tuple
 
-from src.types.chunking import EntityChunk, EntityChunkedList
+from src.types.chunking import Chunk, ChunkedItemList
 from src.types.entity import EntityRegistry, Entity
 
 
-def entityChunking(input: EntityRegistry, chunk_size: int = 15) -> EntityChunkedList:
+def entityChunking(input: EntityRegistry, chunk_size: int = 15) -> ChunkedItemList:
 
     registry: EntityRegistry = input
 
@@ -13,9 +13,9 @@ def entityChunking(input: EntityRegistry, chunk_size: int = 15) -> EntityChunked
 
     document_id = registry.get_document_id()
 
-    document_chunks: EntityChunkedList = EntityChunkedList(document_id=document_id, chunks=[])
+    document_chunks: ChunkedItemList = ChunkedItemList(document_id=document_id, chunks=[])
 
-    chunks: List[EntityChunk] = []
+    chunks: List[Chunk] = []
 
     current_chunk_id = 0
 
@@ -56,12 +56,12 @@ def create_entity_content(entity: Entity) -> Tuple[int, str]:
 
     return content, content_length
 
-def greedy_entity_chunking(entities: List[Entity], document_id: str, chunk_size: int = 15, chunk_id: int = 0) -> List[EntityChunk]:
+def greedy_entity_chunking(entities: List[Entity], document_id: str, chunk_size: int = 15, chunk_id: int = 0) -> List[Chunk]:
 
     entity_content:Tuple[int, str] = (create_entity_content(entity) for entity in entities)
 
     chunk_content = ""
-    chunk_list: List[EntityChunk] = []
+    chunk_list: List[Chunk] = []
 
     current_chunk_size = 0
 
@@ -70,7 +70,7 @@ def greedy_entity_chunking(entities: List[Entity], document_id: str, chunk_size:
         if current_chunk_size + content_length > chunk_size:
             # Start a new chunk
             print(f"Creating chunk {chunk_id} with size {current_chunk_size}")
-            chunk_list.append(EntityChunk(chunk_id=document_id + ":" + str(chunk_id), document_id=document_id, content=chunk_content))
+            chunk_list.append(Chunk(chunk_id=document_id + ":" + str(chunk_id), document_id=document_id, content=chunk_content))
             chunk_id += 1
             chunk_content = ""
             current_chunk_size = 0
@@ -81,7 +81,7 @@ def greedy_entity_chunking(entities: List[Entity], document_id: str, chunk_size:
 
     if chunk_content:
         print(f"Creating chunk {chunk_id} with size {current_chunk_size}")
-        chunk_list.append(EntityChunk(chunk_id=document_id + ":" + str(chunk_id), document_id=document_id, content=chunk_content))
+        chunk_list.append(Chunk(chunk_id=document_id + ":" + str(chunk_id), document_id=document_id, content=chunk_content))
         chunk_id += 1
 
     chunk_ids: List[str] = [

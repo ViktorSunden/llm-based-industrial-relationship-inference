@@ -1,11 +1,11 @@
 
-from src.types.chunking import ChunkPair, EntityChunkPair
+from src.types.chunking import ChunkPair
 
 from dataclasses import dataclass
 
 @dataclass
 class Prompt:
-    chunkpair: ChunkPair | EntityChunkPair
+    chunkpair: ChunkPair
     payload: str
 
 
