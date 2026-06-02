@@ -1,6 +1,6 @@
 
-from .api import generate_response
+from .handler import llm_handler
 
 __all__ = [
-    'generate_response',
+    'llm_handler',
 ]

@@ -8,9 +8,13 @@ from src.preprocessing import preprocess_text
 
 from src.entity_registration.entity_register import create_entity_registry, save_registry_json, extract_registry_json
 
+from src.llm.prompt.window_prompt import create_window_prompt
+from src.llm.handler import llm_handler
+
 from src.types.entity import Entity, EntityRegistry
 from src.types.preprocessing import FileData
-from src.types.chunking import Chunk, ChunkedItemList, EntityChunk, EntityChunkedList
+from src.types.chunking import Chunk, ChunkedItemList, EntityChunk, EntityChunkedList, ChunkPair
+from src.types.llm import Prompt, Response
 
 from typing import List
 from pathlib import Path
@@ -56,6 +60,17 @@ def process_file(file_path: Path) -> FileData:
     
     return file_data
 
+def create_chunkpairs(
+        chunks1: ChunkedItemList,
+        chunks2: ChunkedItemList
+) -> List[ChunkPair]:
+    
+    return [
+        ChunkPair(chunk1=c1, chunk2=c2)
+        for c1 in chunks1.chunks
+        for c2 in chunks2.chunks
+    ]
+
 def main(args):
 
     if not args.input and not args.input_dir:
@@ -69,9 +84,19 @@ def main(args):
         process_file(file_path) for file_path in files
     ]
 
+    chunk_doc1: ChunkedItemList = windowChunking(processed_files[0])
+    chunk_doc2: ChunkedItemList = windowChunking(processed_files[1])
 
+    chunkpairs:List[ChunkPair] = create_chunkpairs(chunks1=chunk_doc1, chunks2=chunk_doc2)
 
-    
+    responses: List[Response] = llm_handler(chunkpairs)
+
+    for idx,response in enumerate(responses):
+        print(f"Response {idx}:")
+        print(response)
+        print("")
+
+    """
 
     entity_registers: List[EntityRegistry] = [
         extract_registry_json(f.id_hash)
@@ -91,8 +116,8 @@ def main(args):
             continue
 
         chunked_entities.append(entityChunking(register, chunk_size=chunk_size))
-
-    """
+    
+    
     for document_chunks in chunked_entities:
         print(f"\nChunks with size bound {chunk_size} for Document ID: {document_chunks.document_id}")
         for chunk in document_chunks.chunks:

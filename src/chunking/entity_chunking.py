@@ -33,7 +33,7 @@ def entityChunking(input: EntityRegistry, chunk_size: int = 15) -> EntityChunked
         for entity in sorted_entity_list:
             print(f"- Entity ID: {entity.entity_id}")
 
-        entity_chunks, current_chunk_id = greedy_entity_chunking(sorted_entity_list, chunk_size=chunk_size, chunk_id=current_chunk_id)
+        entity_chunks, current_chunk_id = greedy_entity_chunking(sorted_entity_list, document_id=document_id, chunk_size=chunk_size, chunk_id=current_chunk_id)
 
         chunks.extend(entity_chunks)
 
@@ -54,23 +54,23 @@ def create_entity_content(entity: Entity) -> Tuple[int, str]:
 
     content_length = content.count("\n")
 
-    return content_length, content
+    return content, content_length
 
-def greedy_entity_chunking(entities: List[Entity], chunk_size: int = 15, chunk_id: int = 0) -> List[EntityChunk]:
+def greedy_entity_chunking(entities: List[Entity], document_id: str, chunk_size: int = 15, chunk_id: int = 0) -> List[EntityChunk]:
 
-    entity_content_dict: Dict[Entity, Tuple[int, str]] = {entity.entity_id: create_entity_content(entity) for entity in entities}
+    entity_content:Tuple[int, str] = (create_entity_content(entity) for entity in entities)
 
     chunk_content = ""
     chunk_list: List[EntityChunk] = []
 
     current_chunk_size = 0
 
-    for entity, (content_length, content) in entity_content_dict.items():
+    for (content, content_length) in entity_content:
 
         if current_chunk_size + content_length > chunk_size:
             # Start a new chunk
             print(f"Creating chunk {chunk_id} with size {current_chunk_size}")
-            chunk_list.append(EntityChunk(chunk_id=chunk_id, content=chunk_content))
+            chunk_list.append(EntityChunk(chunk_id=document_id + ":" + str(chunk_id), document_id=document_id, content=chunk_content))
             chunk_id += 1
             chunk_content = ""
             current_chunk_size = 0
@@ -81,8 +81,15 @@ def greedy_entity_chunking(entities: List[Entity], chunk_size: int = 15, chunk_i
 
     if chunk_content:
         print(f"Creating chunk {chunk_id} with size {current_chunk_size}")
-        chunk_list.append(EntityChunk(chunk_id=chunk_id, content=chunk_content))
+        chunk_list.append(EntityChunk(chunk_id=document_id + ":" + str(chunk_id), document_id=document_id, content=chunk_content))
         chunk_id += 1
+
+    chunk_ids: List[str] = [
+        chunk.chunk_id
+        for chunk in chunk_list
+    ]
+
+    print(f"{chunk_ids}")
     
 
     return chunk_list, chunk_id

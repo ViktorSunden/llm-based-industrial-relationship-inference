@@ -10,18 +10,13 @@ client = OpenAI(
     api_key=os.getenv("OPENAI_API_KEY"),
 )
 
-def generate_response(prompts, model=MODEL, prompt_strategy=None):
+def generate_response(prompt, model=MODEL):
 
-    responses = []
-
-    for prompt in prompts:
-        print(f"Prompt: {prompt}")
-        input_prompt = f"{prompt_strategy} {prompt}"
-        response = client.responses.create(
-            model=model,
-            input=input_prompt
-        )
-        responses.append(response.output_text)
-
-    return responses
+    print(f"Prompt: {prompt}")
+    input_prompt = f"{prompt}"
+    response = client.responses.create(
+        model=model,
+        input=input_prompt
+    )
+    return response.output_text
 
