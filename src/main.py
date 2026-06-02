@@ -1,11 +1,15 @@
 
 
 from src.chunking.window_chunking import windowChunking
+from src.chunking.entity_chunking import entityChunking
+from src.chunking.models import Chunk, ChunkedItemList, EntityChunk, EntityChunkedList
+
 from src.preprocessing.parser import load_json_file, load_xml_file
 from src.preprocessing import preprocess_text
 
+
 from src.entity_registration.entity_register import create_entity_registry, save_registry_json, extract_registry_json
-from src.entity_registration.models import EntityRegistry
+from src.entity_registration.models import Entity, EntityRegistry
 
 from typing import List
 from pathlib import Path
@@ -64,15 +68,41 @@ def main(args):
         process_file(file_path) for file_path in files
     ]
 
-    """
+
+
+    
 
     entity_registers: List[EntityRegistry] = [
         extract_registry_json(f.id_hash)
         for f in processed_files
     ]
+
+    if not entity_registers:
+        print("No entity registers found. Exiting.")
+        return
     
+    chunked_entities: List[EntityChunkedList] = []
+
+    chunk_size = 25
+    
+    for register in entity_registers:
+        if register is None:
+            continue
+
+        chunked_entities.append(entityChunking(register, chunk_size=chunk_size))
+        
+    """
+    for document_chunks in chunked_entities:
+        print(f"\nChunks with size bound {chunk_size} for Document ID: {document_chunks.document_id}")
+        for chunk in document_chunks.chunks:
+            print(f"Chunk ID: {chunk.chunk_id}")
+            for line in chunk.content.splitlines():
+                print(f"  {line}")
     """
     
+
+
+    """
 
     entity_registers = []
 
@@ -110,7 +140,7 @@ def main(args):
             print(f"- {doc_id}: {len(entities)} entities")
 
         save_registry_json(register)
-        
+        """
     
 
 

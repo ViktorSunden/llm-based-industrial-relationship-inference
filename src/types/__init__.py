@@ -1,7 +1,6 @@
 
 
-from .preprocessing import FlatItem, FlatItemList, ChunkedItemList
-
+from .preprocessing import FlatItem, FlatItemList
 __all__ = [
     'FlatItem',
     'FlatItemList',

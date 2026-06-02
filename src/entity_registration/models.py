@@ -76,6 +76,12 @@ class EntityRegistry:
             return self.get_entity_by_id(entity_id)
         return None
     
+    def get_root_entity_ids(self) -> List[str]:
+        return self.root_entities.get(self.document_id, [])
+    
+    def get_entities_by_root_id(self, root_entity_id: str) -> List[Entity]:
+        return [e for e in self.entities.values() if e.root_entity_id == root_entity_id]
+    
     def get_entities(self) -> List[Entity]:
         return list(self.entities.values())
     
