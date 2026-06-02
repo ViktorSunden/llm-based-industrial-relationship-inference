@@ -1,9 +1,14 @@
 
+from src.types.preprocessing import FlatItemList
 
 from collections import defaultdict
 from lxml import etree
-from src.types.preprocessing import FlatItemList
 
+# -----------------------------------------------------
+# Flattening functions for JSON and XML data structures
+# -----------------------------------------------------
+
+# Flattening json data into a list of (path, value) pairs, including sibling/array indexing
 def flatten_json(data: dict | list, parent_key="") -> FlatItemList:
     items: FlatItemList = []
 
@@ -22,7 +27,7 @@ def flatten_json(data: dict | list, parent_key="") -> FlatItemList:
 
     return items
 
-
+# Flattening XML data into a list of (path, value) pairs, including sibling indexing
 def flatten_xml(element: etree._Element, path="") -> FlatItemList:
     items: FlatItemList = []
 

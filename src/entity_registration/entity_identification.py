@@ -1,7 +1,8 @@
 
-from src.preprocessing.models import FileData
-from src.entity_registration.models import Entity, Attribute
-from src.types.preprocessing import FlatItemList
+
+from src.types.entity import Entity, Attribute
+from src.types.preprocessing import FlatItemList, FileData
+
 from typing import List, Dict
 from collections import defaultdict
 

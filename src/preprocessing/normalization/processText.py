@@ -1,9 +1,14 @@
 
+from src.preprocessing.normalization import flatten_json, flatten_xml
+from src.types.preprocessing import FlatItemList, FileData
 
-from src.types.preprocessing import FlatItemList
-from src.preprocessing.normalization import flatten_json, flatten_xml, normalize_order
 from lxml.etree import Element
-from src.preprocessing.models import FileData
+
+
+
+# -----------------------------------------------
+# Main preprocessing function to normalize text data from JSON and XML files to flattened (path, value) pairs
+# -----------------------------------------------
 
 
 def preprocess_text(file_data: FileData):

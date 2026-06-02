@@ -1,7 +1,7 @@
 
-from src.types.preprocessing import FlatItemList
-from src.chunking.models import Chunk, ChunkedItemList
-from src.preprocessing.models import FileData
+from src.types.preprocessing import FlatItemList, FileData
+from src.types.chunking import Chunk, ChunkedItemList
+
 from typing import List
 
 def windowChunking(input: FileData, chunk_size = 10, stride = 0.5, no_chunks: bool = False) -> ChunkedItemList:

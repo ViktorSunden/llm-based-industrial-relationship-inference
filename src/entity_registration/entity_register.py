@@ -1,7 +1,10 @@
 
-from src.entity_registration.models import EntityRegistry, Entity, Attribute
+
 from src.entity_registration.entity_identification import identify_entities
-from src.preprocessing.models import FileData
+
+from src.types.preprocessing import FileData
+from src.types.entity import EntityRegistry, Entity, Attribute
+
 from typing import List
 import json
 from pathlib import Path

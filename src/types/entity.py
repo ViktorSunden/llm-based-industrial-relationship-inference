@@ -1,0 +1,88 @@
+
+from typing import Dict, List, Any, Optional
+from dataclasses import dataclass, field
+
+@dataclass
+class Entity:
+
+    entity_id: str
+    document_id: str
+
+    root_entity_id: str
+    parent_entity_id: str | None
+
+    attributes: List["Attribute"]
+
+    def is_root(self) -> bool:
+        return self.entity_id == self.root_entity_id
+    
+    @staticmethod
+    def create_entity_id(source_path: str) -> str:
+        return source_path
+    
+    
+
+@dataclass
+class Attribute:
+
+    name: str
+    value: Any
+
+
+@dataclass
+class EntityRegistry:
+
+    document_id: str
+
+    entities: Dict[str, Entity] = field(default_factory=dict)
+
+    document_entity_by_index: Dict[str, List[str]] = field(default_factory=dict)
+
+    root_entities: Dict[str, List[str]] = field(default_factory=dict)
+
+    def add_entity(self, entity: Entity):
+
+        if entity.document_id != self.document_id:
+            raise ValueError("Entity does not belong to this registry")
+
+        self.entities[entity.entity_id] = entity
+
+        self.document_entity_by_index.setdefault(
+            entity.document_id, []
+        ).append(entity.entity_id)
+
+        if entity.is_root():
+            self.root_entities.setdefault(
+                entity.document_id, []
+            ).append(entity.entity_id)
+
+    def add_entities(self, entities: List[Entity]):
+
+        for e in entities:
+            if e.document_id != self.document_id:
+                raise ValueError("Entity does not belong to this registry")
+            self.add_entity(e)
+
+    
+    def get_entity_by_id(self, entity_id: str) -> Optional[Entity]:
+        return self.entities.get(entity_id)
+
+    def get_entity_by_path(self, document_id: str, source_path: str) -> Optional[Entity]:
+
+        entity_id = self.path_index.get((document_id, source_path))
+
+        if entity_id:
+            return self.get_entity_by_id(entity_id)
+        return None
+    
+    def get_root_entity_ids(self) -> List[str]:
+        return self.root_entities.get(self.document_id, [])
+    
+    def get_entities_by_root_id(self, root_entity_id: str) -> List[Entity]:
+        return [e for e in self.entities.values() if e.root_entity_id == root_entity_id]
+    
+    def get_entities(self) -> List[Entity]:
+        return list(self.entities.values())
+    
+    def get_document_id(self) -> str:
+        return self.document_id

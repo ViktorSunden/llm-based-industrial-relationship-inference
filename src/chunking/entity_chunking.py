@@ -1,8 +1,8 @@
 
 from typing import Dict, List, Tuple
 
-from src.chunking.models import EntityChunk, EntityChunkedList
-from src.entity_registration.models import EntityRegistry, Entity
+from src.types.chunking import EntityChunk, EntityChunkedList
+from src.types.entity import EntityRegistry, Entity
 
 
 def entityChunking(input: EntityRegistry, chunk_size: int = 15) -> EntityChunkedList:

@@ -1,7 +1,9 @@
 
+from src.types.preprocessing import FlatItemList
+
 from dataclasses import dataclass
 from typing import List
-from src.types.preprocessing import FlatItemList
+
 
 
 @dataclass

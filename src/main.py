@@ -2,19 +2,20 @@
 
 from src.chunking.window_chunking import windowChunking
 from src.chunking.entity_chunking import entityChunking
-from src.chunking.models import Chunk, ChunkedItemList, EntityChunk, EntityChunkedList
 
 from src.preprocessing.parser import load_json_file, load_xml_file
 from src.preprocessing import preprocess_text
 
-
 from src.entity_registration.entity_register import create_entity_registry, save_registry_json, extract_registry_json
-from src.entity_registration.models import Entity, EntityRegistry
+
+from src.types.entity import Entity, EntityRegistry
+from src.types.preprocessing import FileData
+from src.types.chunking import Chunk, ChunkedItemList, EntityChunk, EntityChunkedList
 
 from typing import List
 from pathlib import Path
 import argparse
-from src.preprocessing.models import FileData
+
 
 def collect_files(input_files=None, input_dir=None):
     files = []
@@ -90,7 +91,7 @@ def main(args):
             continue
 
         chunked_entities.append(entityChunking(register, chunk_size=chunk_size))
-        
+
     """
     for document_chunks in chunked_entities:
         print(f"\nChunks with size bound {chunk_size} for Document ID: {document_chunks.document_id}")
