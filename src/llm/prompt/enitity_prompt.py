@@ -1,14 +1,9 @@
 
-
-from src.types.llm import Prompt
-from src.types.chunking import ChunkPair, Chunk
+from src.types.chunking import ChunkPair
 
 
 
-def create_entity_prompt(chunkpair: ChunkPair) -> Prompt:
-
-    chunk1: Chunk = chunkpair.chunk1
-    chunk2: Chunk = chunkpair.chunk2
+def create_entity_prompt(chunkpair: ChunkPair) -> str:
 
     prompt = f"""
     You are given two chunks of structured entities
@@ -29,14 +24,14 @@ def create_entity_prompt(chunkpair: ChunkPair) -> Prompt:
     - related_to
 
     Chunk 1:
-    {chunk1.content}
+    {chunkpair.left.content}
 
     Chunk 2:
-    {chunk2.content}
+    {chunkpair.right.content}
 
     Return format:
     - One triple per line
     - No explanation
     """
 
-    return Prompt(chunkpair=chunkpair, payload=prompt)
+    return prompt

@@ -13,13 +13,14 @@ from src.llm.handler import llm_handler
 
 from src.types.entity import Entity, EntityRegistry
 from src.types.preprocessing import FileData
-from src.types.chunking import Chunk, ChunkedItemList, ChunkPair
-from src.types.llm import Prompt, Response
+from src.types.chunking import Chunk, ChunkPair
+from src.types.llm import Response
 from src.config import ChunkingMethod
 
 from typing import List
 from pathlib import Path
 import argparse
+import re
 
 
 def collect_files(input_files=None, input_dir=None):
@@ -62,14 +63,14 @@ def process_file(file_path: Path) -> FileData:
     return file_data
 
 def create_chunkpairs(
-        chunks1: ChunkedItemList,
-        chunks2: ChunkedItemList
+        chunks1: List[Chunk],
+        chunks2: List[Chunk]
 ) -> List[ChunkPair]:
     
     return [
-        ChunkPair(chunk1=c1, chunk2=c2)
-        for c1 in chunks1.chunks
-        for c2 in chunks2.chunks
+        ChunkPair(left=c1, right=c2)
+        for c1 in chunks1
+        for c2 in chunks2
     ]
 
 def main(args):
@@ -85,20 +86,27 @@ def main(args):
         process_file(file_path) for file_path in files
     ]
 
+    
     """
-    chunk_doc1: ChunkedItemList = windowChunking(processed_files[0])
-    chunk_doc2: ChunkedItemList = windowChunking(processed_files[1])
+    chunk_doc1: List[Chunk] = windowChunking(processed_files[0], chunk_size=20)
+    chunk_doc2: List[Chunk] = windowChunking(processed_files[1], chunk_size=20)
+    
 
     chunkpairs:List[ChunkPair] = create_chunkpairs(chunks1=chunk_doc1, chunks2=chunk_doc2)
+
     responses: List[Response] = llm_handler(chunkpairs, "window")
 
     for idx,response in enumerate(responses):
         print(f"Response {idx}:")
-        print(response)
+        triples = re.findall(r'\(\(.*?\)\)', response.response, re.DOTALL)
+        print("")
+        for triple in triples:
+            print(triple)
         print("")
     
+    
     """
-
+    
     entity_registers: List[EntityRegistry] = [
         extract_registry_json(f.id_hash)
         for f in processed_files
@@ -118,18 +126,23 @@ def main(args):
 
         save_registry_json(register)
     
-    chunks_doc1: ChunkedItemList = entityChunking(entity_registers[0])
-    chunks_doc2: ChunkedItemList = entityChunking(entity_registers[1])
-
+    chunks_doc1: List[Chunk] = entityChunking(entity_registers[0], chunk_size=30)
+    chunks_doc2: List[Chunk] = entityChunking(entity_registers[1], chunk_size=30)
+    
+    
     chunkpairs:List[ChunkPair] = create_chunkpairs(chunks1=chunks_doc1, chunks2=chunks_doc2)
-    """
+
     responses: List[Response] = llm_handler(chunkpairs, "entity")
 
     for idx,response in enumerate(responses):
         print(f"Response {idx}:")
-        print(response)
+        triples = re.findall(r'\(\(.*?\)\)', response.response, re.DOTALL)
         print("")
-    """
+        for triple in triples:
+            print(triple)
+        print("")
+
+    
 
 if __name__ == "__main__":
 

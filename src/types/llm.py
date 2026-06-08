@@ -1,13 +1,5 @@
 
-from src.types.chunking import ChunkPair
-
 from dataclasses import dataclass
-
-@dataclass
-class Prompt:
-    chunkpair: ChunkPair
-    payload: str
-
 
 @dataclass
 class Response:

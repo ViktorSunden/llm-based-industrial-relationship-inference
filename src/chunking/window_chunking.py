@@ -1,19 +1,19 @@
 
 from src.types.preprocessing import FlatItemList, FileData
-from src.types.chunking import Chunk, ChunkedItemList
+from src.types.chunking import Chunk
 
 from typing import List
 
-def windowChunking(input: FileData, chunk_size = 10, no_chunks: bool = False) -> ChunkedItemList:
-
-    if no_chunks:
-        return ChunkedItemList(document_id=input.id_hash, chunks=[Chunk(id=0, content=input.get_normalized_data())])
-
-    normalized_input: FlatItemList = input.get_normalized_data()
-    
-    doc_id = input.id_hash
+def windowChunking(input: FileData, chunk_size = 10, no_chunks: bool = False) -> List[Chunk]:
 
     chunks: List[Chunk] = []
+
+    doc_id = input.id_hash
+
+    normalized_input: FlatItemList = input.get_normalized_data()
+
+    if no_chunks:
+        return chunks.append(document_id=input.id_hash, chunks=[Chunk(id=0, content=input.get_normalized_data())])
 
     chunk_id = 0
 
@@ -30,5 +30,5 @@ def windowChunking(input: FileData, chunk_size = 10, no_chunks: bool = False) ->
         if start + chunk_size >= len(normalized_input):
             break
 
-    return ChunkedItemList(document_id=doc_id, chunks=chunks)
+    return chunks
 

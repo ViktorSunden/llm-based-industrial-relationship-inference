@@ -2,7 +2,6 @@
 from src.types.preprocessing import FlatItemList
 
 from dataclasses import dataclass
-from typing import List
 
 
 
@@ -14,14 +13,7 @@ class Chunk:
 
 
 @dataclass
-class ChunkedItemList:
-
-    document_id: str
-    chunks: List[Chunk]
-
-
-@dataclass
 class ChunkPair:
-    chunk1: Chunk
-    chunk2: Chunk
+    left: Chunk
+    right: Chunk
 

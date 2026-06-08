@@ -1,6 +1,5 @@
 
 
-from src.types.llm import Prompt
 from src.types.chunking import ChunkPair, Chunk
 
 def format_chunk(chunk: Chunk):
@@ -11,11 +10,7 @@ def format_chunk(chunk: Chunk):
     )
 
 
-def create_window_prompt(chunkpair: ChunkPair) -> Prompt:
-
-    chunk1: Chunk = chunkpair.chunk1
-
-    chunk2: Chunk = chunkpair.chunk2
+def create_window_prompt(chunkpair: ChunkPair) -> str:
 
     prompt = f"""
     You are given two chunks of key, value pairs
@@ -32,15 +27,15 @@ def create_window_prompt(chunkpair: ChunkPair) -> Prompt:
     - related_to
 
     Chunk 1:
-    {format_chunk(chunk1)}
+    {format_chunk(chunkpair.left)}
 
     Chunk 2:
-    {format_chunk(chunk2)}
+    {format_chunk(chunkpair.right)}
 
     Return format:
     - One triple per line
     - No explanation
     """
 
-    return Prompt(chunkpair=chunkpair, payload=prompt)
+    return prompt
 

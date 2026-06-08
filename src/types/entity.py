@@ -66,14 +66,6 @@ class EntityRegistry:
     
     def get_entity_by_id(self, entity_id: str) -> Optional[Entity]:
         return self.entities.get(entity_id)
-
-    def get_entity_by_path(self, document_id: str, source_path: str) -> Optional[Entity]:
-
-        entity_id = self.path_index.get((document_id, source_path))
-
-        if entity_id:
-            return self.get_entity_by_id(entity_id)
-        return None
     
     def get_root_entity_ids(self) -> List[str]:
         return self.root_entities.get(self.document_id, [])

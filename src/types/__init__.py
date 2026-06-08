@@ -1,9 +1,9 @@
 
 
 from .preprocessing import FlatItem, FlatItemList, FileData
-from .chunking import Chunk, ChunkedItemList, ChunkPair
+from .chunking import Chunk, ChunkPair
 from .entity import Entity, EntityRegistry, Attribute
-from .llm import Prompt, Response
+from .llm import Response
 
 __all__ = [
     #preprocessing types
@@ -12,7 +12,6 @@ __all__ = [
     'FileData',
 
     #chunking types
-    'ChunkedItemList',
     'Chunk',
     'ChunkPair',
 
@@ -23,6 +22,5 @@ __all__ = [
     'EntityRegistry',
 
     #prompt types
-    'Prompt',
     'Response',
 ]
