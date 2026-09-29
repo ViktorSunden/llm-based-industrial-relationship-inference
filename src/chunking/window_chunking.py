@@ -13,8 +13,13 @@ def windowChunking(input: FileData, chunk_size = 10, no_chunks: bool = False) ->
     normalized_input: FlatItemList = input.get_normalized_data()
 
     if no_chunks:
-        return chunks.append(document_id=input.id_hash, chunks=[Chunk(id=0, content=input.get_normalized_data())])
 
+        chunk = Chunk(id=doc_id + ":0", document_id=doc_id, content=normalized_input)
+
+        chunks.append(chunk)
+
+        return chunks
+    
     chunk_id = 0
 
     for start in range(0, len(normalized_input), chunk_size):

@@ -32,7 +32,11 @@ class Attribute:
 @dataclass
 class EntityRegistry:
 
+    document_name: str
+
     document_id: str
+
+    document_type: str
 
     entities: Dict[str, Entity] = field(default_factory=dict)
 
@@ -78,3 +82,9 @@ class EntityRegistry:
     
     def get_document_id(self) -> str:
         return self.document_id
+
+    def get_document_name(self) -> str:
+        return self.document_name
+
+    def get_document_type(self) -> str:
+        return self.document_type

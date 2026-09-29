@@ -108,7 +108,7 @@ def main(args):
     """
     
     entity_registers: List[EntityRegistry] = [
-        extract_registry_json(f.id_hash)
+        extract_registry_json(f.get_file_name(), f.get_file_type(), f.id_hash)
         for f in processed_files
     ]
 
@@ -125,6 +125,8 @@ def main(args):
         entity_registers.append(register)
 
         save_registry_json(register)
+
+    """
     
     chunks_doc1: List[Chunk] = entityChunking(entity_registers[0], chunk_size=30)
     chunks_doc2: List[Chunk] = entityChunking(entity_registers[1], chunk_size=30)
@@ -142,7 +144,7 @@ def main(args):
             print(triple)
         print("")
 
-    
+    """
 
 if __name__ == "__main__":
 

@@ -13,6 +13,10 @@ def create_entity_registry(file: FileData) -> EntityRegistry:
 
     normalized_data = file.get_normalized_data()
 
+    document_name = file.get_file_name()
+
+    document_type = file.get_file_type()
+
     document_id = file.id_hash
 
     if not document_id:
@@ -22,7 +26,9 @@ def create_entity_registry(file: FileData) -> EntityRegistry:
         raise ValueError("File has no normalized data")
 
     registry = EntityRegistry(
-        document_id=file.id_hash
+        document_name=document_name,
+        document_type=document_type,
+        document_id=document_id
     )
 
     entities: List[Entity] = identify_entities(file)
@@ -35,9 +41,13 @@ def create_entity_registry(file: FileData) -> EntityRegistry:
 def serialize_entities(registry: EntityRegistry) -> dict:
 
     doc_id = registry.get_document_id()
+    document_name = registry.get_document_name()
+    document_type = registry.get_document_type()
     entities: List[Entity] = registry.get_entities()
 
     return {
+        "document_name": document_name,
+        "document_type": document_type,
         "document_id": doc_id,
         "entities": [
             {
@@ -55,10 +65,11 @@ def serialize_entities(registry: EntityRegistry) -> dict:
 
 def save_registry_json(registry: EntityRegistry):
 
-    doc_id = registry.get_document_id()
+    document_name = registry.get_document_name()
+    document_type = registry.get_document_type()
     payload = serialize_entities(registry)
 
-    path = Path("data") / f"{doc_id}.json"
+    path = Path("data") / f"{document_name}_{document_type}_entity_registry.json"
 
     try:
 
@@ -71,9 +82,9 @@ def save_registry_json(registry: EntityRegistry):
     except Exception as e:
         print(f"Unknown error when trying to write to file: {path}: {e}")
 
-def extract_registry_json(document_id: str) -> EntityRegistry | None:
+def extract_registry_json(document_name: str, document_type: str, document_id: str) -> EntityRegistry | None:
 
-    path = Path("data") / f"{document_id}.json"
+    path = Path("data") / f"{document_name}_{document_type}_entity_registry.json"
 
     try:
         with open(path, "r", encoding="utf-8") as f:
@@ -84,7 +95,9 @@ def extract_registry_json(document_id: str) -> EntityRegistry | None:
             raise ValueError(f"Document id mismatch")
         
         register = EntityRegistry(
-            document_id=document_id
+            document_id=document_id,
+            document_name=document_name,
+            document_type=data["document_type"]
         )
 
         for e in data["entities"]:

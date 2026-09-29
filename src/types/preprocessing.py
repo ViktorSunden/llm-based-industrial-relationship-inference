@@ -16,6 +16,8 @@ FlatItemList = List[FlatItem]
 class FileData:
     def __init__(self, file_path: str, data: Any):
         self.file_path = Path(file_path)
+        self.file_name = self.file_path.stem
+        self.file_type = self.file_path.suffix
         self.data = data
         self.normalized_data: FlatItemList = None
         self._id_Hash = self.generate_id_hash()
@@ -37,19 +39,24 @@ class FileData:
 
         else:
             raise ValueError("Unsupported file type: {self.file_path.suffix}")
-
     
     def generate_id_hash(self):
 
         content = self.canonical_content()
 
         return hashlib.sha256(content.encode("utf-8")).hexdigest()
+
+    def get_file_name(self):
+        return self.file_name
     
     def get_data(self):
         return self.data
     
     def get_file_path(self):
         return self.file_path
+
+    def get_file_type(self):
+        return self.file_type
     
     def get_normalized_data(self):
         return self.normalized_data
