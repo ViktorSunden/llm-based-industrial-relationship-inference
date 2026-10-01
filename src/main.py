@@ -8,6 +8,8 @@ from src.preprocessing import preprocess_text
 
 from src.entity_registration.entity_register import create_entity_registry, save_registry_json, extract_registry_json
 
+from src.candidate_pairing.similarity_matcher import SimilarityMatcher, format_chunk
+
 from src.llm.prompt import create_window_prompt, create_entity_prompt
 from src.llm.handler import llm_handler
 
@@ -87,11 +89,29 @@ def main(args):
     ]
 
     
-    """
-    chunk_doc1: List[Chunk] = windowChunking(processed_files[0], chunk_size=20)
-    chunk_doc2: List[Chunk] = windowChunking(processed_files[1], chunk_size=20)
     
+    chunk_doc1: List[Chunk] = windowChunking(processed_files[0], chunk_size=30)
+    chunk_doc2: List[Chunk] = windowChunking(processed_files[1], chunk_size=30)
 
+    possible_pairs = 0
+
+    for j in chunk_doc1:
+        for i in chunk_doc2:
+            possible_pairs += 1
+
+    similarity_matcher = SimilarityMatcher()
+
+    similar_pairs: List[ChunkPair] = similarity_matcher.select_similar_chunks(
+        chunks1=chunk_doc1,
+        chunks2=chunk_doc2,
+        threshold=0.8
+    )
+
+    actual_pairs = len(similar_pairs)
+
+    print(f"\nReduced pairs {actual_pairs}/{possible_pairs}")
+
+    """
     chunkpairs:List[ChunkPair] = create_chunkpairs(chunks1=chunk_doc1, chunks2=chunk_doc2)
 
     responses: List[Response] = llm_handler(chunkpairs, "window")
@@ -104,9 +124,9 @@ def main(args):
             print(triple)
         print("")
     
-    
     """
     
+    """
     entity_registers: List[EntityRegistry] = [
         extract_registry_json(f.get_file_name(), f.get_file_type(), f.id_hash)
         for f in processed_files
@@ -126,7 +146,7 @@ def main(args):
 
         save_registry_json(register)
 
-    """
+    
     
     chunks_doc1: List[Chunk] = entityChunking(entity_registers[0], chunk_size=30)
     chunks_doc2: List[Chunk] = entityChunking(entity_registers[1], chunk_size=30)
