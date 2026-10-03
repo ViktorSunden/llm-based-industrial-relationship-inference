@@ -70,7 +70,7 @@ class SimilarityMatcher:
 
         removed_relationships = self.count_removed_relationships(removed_pairs)
 
-        return similar_pairs, removed_relationships
+        return similar_pairs
 
     def count_removed_relationships(
         self,

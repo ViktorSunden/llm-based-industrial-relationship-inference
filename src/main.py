@@ -1,5 +1,7 @@
 
 
+from urllib import response
+
 from src.chunking.window_chunking import windowChunking
 from src.chunking.entity_chunking import entityChunking
 
@@ -11,18 +13,22 @@ from src.entity_registration.entity_register import create_entity_registry, save
 from src.candidate_pairing.similarity_matcher import SimilarityMatcher, format_chunk
 
 from src.llm.prompt import create_window_prompt, create_entity_prompt
-from src.llm.handler import llm_handler
+from src.llm import handler
+
+from src.relationship_postprocessing import response_to_entities_handler, RelationshipPostProcessor
+
+from src.config import ExperimentConfig, ChunkingMethod, predicateV1
 
 from src.types.entity import Entity, EntityRegistry
 from src.types.preprocessing import FileData
 from src.types.chunking import Chunk, ChunkPair
 from src.types.llm import Response
-from src.config import ChunkingMethod
+from src.types.postprocessing import SourceLevelRelationship
+from src.types.relationship import Relationship
 
 from typing import List
 from pathlib import Path
 import argparse
-import re
 
 
 def collect_files(input_files=None, input_dir=None):
@@ -88,7 +94,41 @@ def main(args):
         process_file(file_path) for file_path in files
     ]
 
-    
+    experiment_config: ExperimentConfig = ExperimentConfig(
+        chunking_strategy="entity",
+        chunk_size=40,
+        predicate_set=predicateV1,
+        run_no="1"
+    )
+
+    llm_response ={
+        "relationships": [
+            {
+                "subject_chunk": 1,
+                "subject_id": "catalog.products[0]",
+                "predicate": "same_as",
+                "object_chunk": 2,
+                "object_id": "catalog.product[0]"
+            },
+            {
+                "subject_chunk": 1,
+                "subject_id": "catalog.products[0].manufacturer",
+                "predicate": "same_as",
+                "object_chunk": 2,
+                "object_id": "catalog.product[0].manufacturer"
+            },
+            {
+                "subject_chunk": 1,
+                "subject_id": "catalog.products[0].specifications.sensors[0]",
+                "predicate": "same_as",
+                "object_chunk": 2,
+                "object_id": "catalog.product[0].specifications.sensors.sensor[0]"
+            }
+            ]
+        }
+
+
+    """
     
     chunk_doc1: List[Chunk] = windowChunking(processed_files[0], chunk_size=30)
     chunk_doc2: List[Chunk] = windowChunking(processed_files[1], chunk_size=30)
@@ -111,22 +151,31 @@ def main(args):
 
     print(f"\nReduced pairs {actual_pairs}/{possible_pairs}")
 
-    """
-    chunkpairs:List[ChunkPair] = create_chunkpairs(chunks1=chunk_doc1, chunks2=chunk_doc2)
+    
 
-    responses: List[Response] = llm_handler(chunkpairs, "window")
+    responses: List[Response] = llm_handler(similar_pairs, "window")
 
     for idx,response in enumerate(responses):
+
         print(f"Response {idx}:")
-        triples = re.findall(r'\(\(.*?\)\)', response.response, re.DOTALL)
         print("")
-        for triple in triples:
-            print(triple)
+        if not response.response:
+            print([])
+            continue
+
+        for item in json.loads(response.response)["relationships"]:
+            print(f"subject_chunk: {item['subject_chunk']}," 
+                  f"subject_id: {item['subject_id']}," 
+                  f"predicate: {item['predicate']}, "
+                  f"object_chunk: {item['object_chunk']}, "
+                  f"object_id: {item['object_id']}")
         print("")
+
+    
+    
     
     """
     
-    """
     entity_registers: List[EntityRegistry] = [
         extract_registry_json(f.get_file_name(), f.get_file_type(), f.id_hash)
         for f in processed_files
@@ -146,25 +195,89 @@ def main(args):
 
         save_registry_json(register)
 
-    
-    
-    chunks_doc1: List[Chunk] = entityChunking(entity_registers[0], chunk_size=30)
-    chunks_doc2: List[Chunk] = entityChunking(entity_registers[1], chunk_size=30)
-    
-    
-    chunkpairs:List[ChunkPair] = create_chunkpairs(chunks1=chunks_doc1, chunks2=chunks_doc2)
 
+    response: List[Response] = []
+    
+    response.append( Response(
+            chunk1_doc_id=entity_registers[0].document_id,
+            chunk2_doc_id=entity_registers[1].document_id,
+            response=llm_response
+        ))
+
+    
+
+    source_entity_relationships: List[SourceLevelRelationship] = response_to_entities_handler(response, entity_registers[0], entity_registers[1])
+
+    relationship_processor = RelationshipPostProcessor(
+        source_entity_relationships=source_entity_relationships,
+        experiment_config=experiment_config,
+        documents=processed_files
+    )
+
+    relationships: List[Relationship] = relationship_processor.process()
+
+    for relation in relationships:
+        print("")
+        print("Relationship:")
+        print(f"{relation.subject.entity_id}, {relation.provenance}, {relation.object.entity_id}")
+        print("")
+        print("Provenance:")
+        for prov in relation.provenance:
+            print("")
+            print(f"Provenance ID: {prov.provenance_id}")
+            print(f"Source Entity A: {prov.source_entity_a}") 
+            print(f"Source Entity B: {prov.source_entity_b}")
+            print(f"Document A: {prov.document_a}")
+            print(f"Document B: {prov.document_b}")
+            print(f"Chunking Strategy: {prov.chunking_strategy}")
+            print(f"Chunk Size: {prov.chunk_size}")
+            print(f"Run Number: {prov.run_no}")
+
+    """
+    
+    chunks_doc1: List[Chunk] = entityChunking(entity_registers[0], chunk_size=40)
+    chunks_doc2: List[Chunk] = entityChunking(entity_registers[1], chunk_size=40)
+
+    possible_pairs = 0
+
+    for j in chunks_doc1:
+            for i in chunks_doc2:
+                possible_pairs += 1
+
+    similarity_matcher = SimilarityMatcher()
+
+    chunkpairs: List[ChunkPair] = similarity_matcher.select_similar_chunks(
+        chunks1=chunks_doc1,
+        chunks2=chunks_doc2,
+        threshold=0.8
+    )
+
+    reduced_pairs = len(chunkpairs)
+
+
+
+    print(f"\nReduced pairs {reduced_pairs}/{possible_pairs}")
+
+    
     responses: List[Response] = llm_handler(chunkpairs, "entity")
 
     for idx,response in enumerate(responses):
-        print(f"Response {idx}:")
-        triples = re.findall(r'\(\(.*?\)\)', response.response, re.DOTALL)
-        print("")
-        for triple in triples:
-            print(triple)
-        print("")
-
+    
+            print(f"Response {idx}:")
+            print("")
+            if not response.response:
+                print([])
+                continue
+    
+            for item in json.loads(response.response)["relationships"]:
+                print(f"subject_chunk: {item['subject_chunk']}," 
+                      f"subject_id: {item['subject_id']}," 
+                      f"predicate: {item['predicate']}, "
+                      f"object_chunk: {item['object_chunk']}, "
+                      f"object_id: {item['object_id']}")
+            print("")
     """
+    
 
 if __name__ == "__main__":
 

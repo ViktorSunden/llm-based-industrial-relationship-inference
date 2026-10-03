@@ -8,16 +8,32 @@ def create_entity_prompt(chunkpair: ChunkPair) -> str:
     prompt = f"""
     You are given two chunks of structured entities
 
-    Each entity has:
-    - an entity_id
-    - a set of attributes
-
     Your task:
     - Identify ONLY relationships between Chunk 1 and Chunk 2.
     - Do NOT infer relationships within the same chunk.
-    - Output only valid triples in the form:
-    ((chunknumber, subject_entity_id), predicate, (chunknumber, object_entity_id))
-
+    - Output a JSON object that contains a relationship array.
+    - Each relationship must contain:
+        - subject_chunk: integer
+        - subject_id: string
+        - predicate: string
+        - object_chunk: integer
+        - object_id: string
+    - Return an empty relationships array if no relationships are found.
+    - Do not include any additional text or explanations in your response.
+    
+    Expected JSON structure:
+    {{
+        "relationships": [
+            {{
+                "subject_chunk": 1,
+                "subject_id": "entity_id",
+                "predicate": "same_as",
+                "object_chunk": 2,
+                "object_id": "entity_id"
+            }}
+        ]
+    }}
+    
     Available predicates:
     - located_in
     - same_as
@@ -28,10 +44,6 @@ def create_entity_prompt(chunkpair: ChunkPair) -> str:
 
     Chunk 2:
     {chunkpair.right.content}
-
-    Return format:
-    - One triple per line
-    - No explanation
     """
 
     return prompt

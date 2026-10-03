@@ -4,6 +4,8 @@ from .preprocessing import FlatItem, FlatItemList, FileData
 from .chunking import Chunk, ChunkPair
 from .entity import Entity, EntityRegistry, Attribute
 from .llm import Response
+from .relationship import Relationship, Provenance, GroundTruthRelationship
+from .postprocessing import ParsedTriple, SourceLevelRelationship
 
 __all__ = [
     #preprocessing types
@@ -23,4 +25,13 @@ __all__ = [
 
     #prompt types
     'Response',
+
+    #graph types
+    'Relationship',
+    'Provenance',
+    'GroundTruthRelationship',
+
+    #postprocessing types
+    'ParsedTriple',
+    'SourceLevelRelationship'
 ]
