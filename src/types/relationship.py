@@ -4,17 +4,16 @@
 from dataclasses import dataclass, field
 from typing import List
 from src.types.entity import Entity
-from src.types.preprocessing import FileData
 
 @dataclass
 class Provenance:
 
     provenance_id: str
-    source_entity_a: Entity
-    source_entity_b: Entity
+    source_subject_entity: Entity
+    source_object_entity: Entity
 
-    document_a: str
-    document_b: str
+    subject_document: str
+    object_document: str
 
     chunking_strategy: str
     chunk_size: int
@@ -30,11 +29,20 @@ class Relationship:
     provenance: List[Provenance] = field(default_factory=list)
 
 @dataclass
+class GroundTruthProvenance:
+
+    source_subject_entity: Entity
+    source_object_entity: Entity
+
+    subject_document: str
+    object_document: str
+
+@dataclass
 class GroundTruthRelationship:
 
     subject: Entity
     predicate: str
     object: Entity
 
-    source_entity_a: Entity
-    source_entity_b: Entity
+    ground_truth_provenance: List[GroundTruthProvenance]
+

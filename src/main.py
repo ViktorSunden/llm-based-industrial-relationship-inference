@@ -17,6 +17,8 @@ from src.llm import handler
 
 from src.relationship_postprocessing import response_to_entities_handler, RelationshipPostProcessor
 
+from src.knowledge_graph import KnowledgeGraph
+
 from src.config import ExperimentConfig, ChunkingMethod, predicateV1
 
 from src.types.entity import Entity, EntityRegistry
@@ -101,31 +103,81 @@ def main(args):
         run_no="1"
     )
 
-    llm_response ={
+    llm_response = {
         "relationships": [
-            {
-                "subject_chunk": 1,
-                "subject_id": "catalog.products[0]",
-                "predicate": "same_as",
-                "object_chunk": 2,
-                "object_id": "catalog.product[0]"
-            },
-            {
-                "subject_chunk": 1,
-                "subject_id": "catalog.products[0].manufacturer",
-                "predicate": "same_as",
-                "object_chunk": 2,
-                "object_id": "catalog.product[0].manufacturer"
-            },
-            {
-                "subject_chunk": 1,
-                "subject_id": "catalog.products[0].specifications.sensors[0]",
-                "predicate": "same_as",
-                "object_chunk": 2,
-                "object_id": "catalog.product[0].specifications.sensors.sensor[0]"
-            }
-            ]
+        {
+            "subject_chunk": 1,
+            "subject_id": "asset",
+            "predicate": "same_as",
+            "object_chunk": 2,
+            "object_id": "EquipmentRecord.Equipment"
+        },
+        {
+            "subject_chunk": 1,
+            "subject_id": "asset",
+            "predicate": "same_as",
+            "object_chunk": 2,
+            "object_id": "EquipmentRecord.Equipment.Installation.Area"
+        },
+        {
+            "subject_chunk": 1,
+            "subject_id": "asset",
+            "predicate": "same_as",
+            "object_chunk": 2,
+            "object_id": "EquipmentRecord.Equipment.Supplier"
+        },
+        {
+            "subject_chunk": 1,
+            "subject_id": "asset.technical_data",
+            "predicate": "same_as",
+            "object_chunk": 2,
+            "object_id": "EquipmentRecord.Equipment.ElectricalSpecification"
+        },
+        {
+            "subject_chunk": 1,
+            "subject_id": "asset.sensors[0]",
+            "predicate": "same_as",
+            "object_chunk": 2,
+            "object_id": "EquipmentRecord.Equipment.Instrumentation.Sensor[0]"
+        },
+        {
+            "subject_chunk": 1,
+            "subject_id": "asset.sensors[1]",
+            "predicate": "same_as",
+            "object_chunk": 2,
+            "object_id": "EquipmentRecord.Equipment.Instrumentation.Sensor[1]"
+        },
+        {
+            "subject_chunk": 1,
+            "subject_id": "asset.maintenance",
+            "predicate": "same_as",
+            "object_chunk": 2,
+            "object_id": "EquipmentRecord.Equipment.ServiceInformation"
+        },
+        {
+            "subject_chunk": 1,
+            "subject_id": "asset.sensors[0]",
+            "predicate": "same_as",
+            "object_chunk": 2,
+            "object_id": "EquipmentRecord.Equipment.Instrumentation.Sensor[0].Range"
+        },
+        {
+            "subject_chunk": 1,
+            "subject_id": "asset.sensors[1]",
+            "predicate": "same_as",
+            "object_chunk": 2,
+            "object_id": "EquipmentRecord.Equipment.Instrumentation.Sensor[1].Range"
+        },
+        {
+            "subject_chunk": 1,
+            "subject_id": "asset.maintenance",
+            "predicate": "same_as",
+            "object_chunk": 2,
+            "object_id": "EquipmentRecord.Equipment.ServiceInformation.MaintenancePeriod"
         }
+        ]
+    }
+
 
 
     """
@@ -216,6 +268,7 @@ def main(args):
 
     relationships: List[Relationship] = relationship_processor.process()
 
+    """
     for relation in relationships:
         print("")
         print("Relationship:")
@@ -232,6 +285,14 @@ def main(args):
             print(f"Chunking Strategy: {prov.chunking_strategy}")
             print(f"Chunk Size: {prov.chunk_size}")
             print(f"Run Number: {prov.run_no}")
+
+    """
+
+    knowledge_graph = KnowledgeGraph()
+
+    knowledge_graph.add_relationships(relationships)
+
+    knowledge_graph.serialize("data/run_1.ttl")
 
     """
     

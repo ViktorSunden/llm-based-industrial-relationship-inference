@@ -45,10 +45,7 @@ class EntityRegistry:
     root_entities: Dict[str, List[str]] = field(default_factory=dict)
 
     def add_entity(self, entity: Entity):
-
-        if entity.document_id != self.document_id:
-            raise ValueError("Entity does not belong to this registry")
-
+        
         self.entities[entity.entity_id] = entity
 
         self.document_entity_by_index.setdefault(
@@ -63,7 +60,7 @@ class EntityRegistry:
     def add_entities(self, entities: List[Entity]):
 
         for e in entities:
-            if e.document_id != self.document_id:
+            if e.document_id != self.document_name + self.document_type:
                 raise ValueError("Entity does not belong to this registry")
             self.add_entity(e)
 

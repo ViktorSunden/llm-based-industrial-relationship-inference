@@ -28,22 +28,22 @@ class RelationshipPostProcessor:
 
     def generate_provenance(self, source_relationship: SourceLevelRelationship, provenance_id: int) -> Provenance:
 
-        document_a = None
-        document_b = None
+        subject_document = None
+        object_document = None
 
         for file in self.documents:
             if file.id_hash == source_relationship.subject.document_id:
-                document_a = file.get_file_name() + file.get_file_type()
+                subject_document = file.get_file_name() + file.get_file_type()
             
             if file.id_hash == source_relationship.object.document_id:
-                document_b = file.get_file_name() + file.get_file_type()
+                object_document = file.get_file_name() + file.get_file_type()
 
         provenance: Provenance = Provenance(
             provenance_id=f"prov_{provenance_id}",
-            source_entity_a=source_relationship.subject,
-            source_entity_b=source_relationship.object,
-            document_a=document_a,
-            document_b=document_b,
+            source_subject_entity=source_relationship.subject,
+            source_object_entity=source_relationship.object,
+            subject_document=subject_document,
+            object_document=object_document,
             chunking_strategy=self.chunking_strategy,
             chunk_size=self.chunk_size,
             run_no=self.run_no,

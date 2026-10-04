@@ -4,7 +4,6 @@ from rdflib import Namespace
 
 EX = Namespace("urn:thesis:provenance-graph-ai:")
 
-
 SAME_AS = EX.same_as
 RELATED_TO = EX.related_to
 LOCATED_IN = EX.located_in
@@ -14,10 +13,10 @@ SUBJECT = EX.subject
 PREDICATE = EX.predicate
 OBJECT = EX.object
 
-SOURCE_ENTITY_A = EX.source_entity_a
-SOURCE_ENTITY_B = EX.source_entity_b
-DOCUMENT_A = EX.document_a
-DOCUMENT_B = EX.document_b
+SOURCE_SUBJECT_ENTITY = EX.source_subject_entity
+SOURCE_OBJECT_ENTITY = EX.source_object_entity
+SUBJECT_DOCUMENT = EX.subject_document
+OBJECT_DOCUMENT = EX.object_document
 
 CHUNKING_STRATEGY = EX.chunking_strategy
 CHUNK_SIZE = EX.chunk_size

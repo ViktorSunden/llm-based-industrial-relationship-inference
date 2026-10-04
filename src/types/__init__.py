@@ -4,7 +4,7 @@ from .preprocessing import FlatItem, FlatItemList, FileData
 from .chunking import Chunk, ChunkPair
 from .entity import Entity, EntityRegistry, Attribute
 from .llm import Response
-from .relationship import Relationship, Provenance, GroundTruthRelationship
+from .relationship import Relationship, Provenance, GroundTruthRelationship, GroundTruthProvenance
 from .postprocessing import ParsedTriple, SourceLevelRelationship
 
 __all__ = [
@@ -30,6 +30,8 @@ __all__ = [
     'Relationship',
     'Provenance',
     'GroundTruthRelationship',
+    'GroundTruthProvenance',
+
 
     #postprocessing types
     'ParsedTriple',

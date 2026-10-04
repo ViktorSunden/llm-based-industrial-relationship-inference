@@ -112,7 +112,7 @@ def extract_registry_json(document_name: str, document_type: str, document_id: s
 
             entity = Entity(
                 entity_id=e["entity_id"],
-                document_id=document_id,
+                document_id=document_name + document_type,
                 root_entity_id=e["root_entity_id"],
                 parent_entity_id=e["parent_entity_id"],
                 attributes=attributes
@@ -120,7 +120,7 @@ def extract_registry_json(document_name: str, document_type: str, document_id: s
             
             register.add_entity(entity)
 
-        print(f"Successfully retrieved register from file: {document_id}")
+        print(f"Successfully retrieved register from file: {document_name + document_type}")
         return register
 
     
