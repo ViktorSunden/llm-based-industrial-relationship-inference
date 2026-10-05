@@ -31,8 +31,8 @@ class Relationship:
 @dataclass
 class GroundTruthProvenance:
 
-    source_subject_entity: Entity
-    source_object_entity: Entity
+    subject_source_entity: Entity
+    object_source_entity: Entity
 
     subject_document: str
     object_document: str
