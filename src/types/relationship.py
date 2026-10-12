@@ -1,9 +1,9 @@
 
-
-
 from dataclasses import dataclass, field
-from typing import List
+from typing import List, Literal
 from src.types.entity import Entity
+
+GraphType = Literal["inferred_relationship", "ground_truth"]
 
 @dataclass
 class Provenance:
@@ -15,10 +15,6 @@ class Provenance:
     subject_document: str
     object_document: str
 
-    chunking_strategy: str
-    chunk_size: int
-    run_no: str
-
 @dataclass
 class Relationship:
 
@@ -27,22 +23,3 @@ class Relationship:
     object: Entity
 
     provenance: List[Provenance] = field(default_factory=list)
-
-@dataclass
-class GroundTruthProvenance:
-
-    subject_source_entity: Entity
-    object_source_entity: Entity
-
-    subject_document: str
-    object_document: str
-
-@dataclass
-class GroundTruthRelationship:
-
-    subject: Entity
-    predicate: str
-    object: Entity
-
-    ground_truth_provenance: List[GroundTruthProvenance]
-

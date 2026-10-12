@@ -1,11 +1,14 @@
 
 
 from .preprocessing import FlatItem, FlatItemList, FileData
-from .chunking import Chunk, ChunkPair
+from .chunking import Chunk, ChunkPair, ChunkPairDict, ChunkDict
 from .entity import Entity, EntityRegistry, Attribute
-from .llm import Response
-from .relationship import Relationship, Provenance, GroundTruthRelationship, GroundTruthProvenance
+from .llm import Response, ResponseDict
+from .relationship import Relationship, Provenance, GraphType
 from .postprocessing import ParsedTriple, SourceLevelRelationship
+from .experiment_config import ChunkingMethod, ExperimentConfig
+from .predicates import predicateV1
+
 
 __all__ = [
     #preprocessing types
@@ -16,6 +19,8 @@ __all__ = [
     #chunking types
     'Chunk',
     'ChunkPair',
+    'ChunkPairDict',
+    'ChunkDict',
 
 
     #entity types
@@ -25,15 +30,19 @@ __all__ = [
 
     #prompt types
     'Response',
+    'ResponseDict',
 
     #graph types
     'Relationship',
     'Provenance',
-    'GroundTruthRelationship',
-    'GroundTruthProvenance',
+    'GraphType',
 
 
     #postprocessing types
     'ParsedTriple',
-    'SourceLevelRelationship'
+    'SourceLevelRelationship',
+
+    'predicateV1',
+    'ExperimentConfig',
+    'ChunkingMethod',
 ]

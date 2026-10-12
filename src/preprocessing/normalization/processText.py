@@ -20,6 +20,24 @@ def preprocess_text(file_data: FileData):
     else:
         flat_items: FlatItemList = flatten_json(data)
 
+    #Ensure no terminal values in the root of the document
+    validate_terminal_value_paths(flat_items, file_data.document_id)
+
     file_data.set_normalized_data(flat_items)
 
 
+def validate_terminal_value_paths(
+    normalized_data: FlatItemList,
+    document_id: str,
+) -> None:
+    root_values = [
+        path
+        for path, _ in normalized_data
+        if "." not in path
+    ]
+
+    if root_values:
+        raise ValueError(
+            f"Root-level terminal values found in {document_id}:"
+            f"{root_values}"
+        )

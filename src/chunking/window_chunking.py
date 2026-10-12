@@ -8,32 +8,32 @@ def windowChunking(input: FileData, chunk_size = 10, no_chunks: bool = False) ->
 
     chunks: List[Chunk] = []
 
-    doc_id = input.id_hash
+    doc_id = input.document_id
 
     normalized_input: FlatItemList = input.get_normalized_data()
 
     if no_chunks:
 
+        print(f"\nStarting full-document chunking: {doc_id}")
         chunk = Chunk(id=doc_id + ":0", document_id=doc_id, content=normalized_input)
 
         chunks.append(chunk)
+
+        print(f"\nCompleted full-document chunking: {doc_id} with {len(chunks)} chunks")
 
         return chunks
     
     chunk_id = 0
 
+    print(f"\nStarting window chunking: {doc_id}")
+
     for start in range(0, len(normalized_input), chunk_size):
         
         chunk: FlatItemList = normalized_input[start:start + chunk_size]
 
-        if not chunk:
-            break
-
         chunks.append(Chunk(id=doc_id + ":" + str(chunk_id), document_id=doc_id, content=chunk))
         chunk_id += 1 
 
-        if start + chunk_size >= len(normalized_input):
-            break
+    print(f"\nCompleted window chunking: {doc_id} with {chunk_id + 1} chunks")
 
     return chunks
-

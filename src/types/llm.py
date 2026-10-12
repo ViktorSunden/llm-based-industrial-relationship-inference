@@ -1,5 +1,6 @@
 
 from dataclasses import dataclass
+from typing import Dict, Tuple, List
 
 @dataclass
 class Response:
@@ -8,3 +9,4 @@ class Response:
 
     response: str
 
+ResponseDict = Dict[Tuple[str, str], List[Response]]

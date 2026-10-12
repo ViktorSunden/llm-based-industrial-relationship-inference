@@ -10,11 +10,10 @@ from .vocabulary import (
     SOURCE_OBJECT_ENTITY,
     SUBJECT_DOCUMENT,
     OBJECT_DOCUMENT,
-    CHUNKING_STRATEGY,
-    CHUNK_SIZE,
-    RUN_NO
 )
-from .graph import KnowledgeGraph
+from .knowledge_graph import KnowledgeGraph
+from .querying import get_ground_truth_matches, get_inferrence_matches, get_removed_relationship_matches
+from .removed_relationship_graph import RemovedRelationshipGraph
 
 __all__ = [
     'EX',
@@ -29,8 +28,10 @@ __all__ = [
     'SOURCE_OBJECT_ENTITY',
     'SUBJECT_DOCUMENT',
     'OBJECT_DOCUMENT',
-    'CHUNKING_STRATEGY',
-    'CHUNK_SIZE',
-    'RUN_NO',
-    'KnowledgeGraph'
+    'KnowledgeGraph',
+    'get_ground_truth_matches',
+    'get_inferrence_matches',
+    'get_removed_relationship_matches',
+    'RemovedRelationshipGraph'
+
 ]

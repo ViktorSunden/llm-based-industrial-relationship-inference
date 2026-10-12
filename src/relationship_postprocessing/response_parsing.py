@@ -1,15 +1,13 @@
 
-from src.types.postprocessing import ParsedTriple, SourceLevelRelationship
+from src.types.postprocessing import ParsedTriple
 from src.types.llm import Response
-from typing import List
+from typing import List, Dict, Tuple
 import json
-from src.types.entity import Entity, EntityRegistry
-
 
 def parse_response_to_triples(response: Response) -> List[ParsedTriple] | None:
 
     if not response.response:
-        return None
+        return []
 
     triples: List[ParsedTriple] = []
     if isinstance(response.response, str):
@@ -39,76 +37,40 @@ def parse_response_to_triples(response: Response) -> List[ParsedTriple] | None:
     return triples
 
 
-def triple_to_entity(
-        triple: ParsedTriple, 
-        registry_doc1: EntityRegistry, 
-        registry_doc2: EntityRegistry 
-        ) -> SourceLevelRelationship:
+# When using window/full document chunking, path value pairs. The paths are directly connected to a terminal value -> Not entity
+# The LLM prompt returns path, predicate, path, the paths need to be collapsed to entities and possible duplicate relationships removed
+# An entity id is derived by removing the last dot of the path, then identical relationships are removed through a dict with a key of the relationship
+def collapse_path_to_entity(parsed_triples: List[ParsedTriple]) -> List[ParsedTriple]:
 
-    if triple.subject_document_id == registry_doc1.document_id:
-        subject_registry = registry_doc1
-    else:
-        subject_registry = registry_doc2
-
-    if triple.object_document_id == registry_doc1.document_id:
-        object_registry = registry_doc1
-    else:
-        object_registry = registry_doc2
-
-    subject = subject_registry.get_entity_by_id(triple.subject_id)
-    object = object_registry.get_entity_by_id(triple.object_id)
-
-    if subject is None:
-        raise ValueError(
-            f"Subject entity not found: {triple.subject_id}"
-        )
-
-    if object is None:
-        raise ValueError(
-            f"Object entity not found: {triple.object_id}"
-        )
-
-    root_subject = subject_registry.get_entity_by_id(
-        subject.root_entity_id
-    )
-
-    root_object = object_registry.get_entity_by_id(
-        object.root_entity_id
-    )
-
-    if root_subject is None:
-        raise ValueError(
-            f"Root subject entity not found: {subject.root_entity_id}"
-        )
-
-    if root_object is None:
-        raise ValueError(
-            f"Root object entity not found: {object.root_entity_id}"
-        )
-
-
-    return SourceLevelRelationship(
-        subject=subject,
-        root_subject=root_subject,
-        predicate=triple.predicate,
-        object=object,
-        root_object=root_object,
-    )
-
-def response_to_entities_handler(
-        responses: List[Response], 
-        registry_doc1: EntityRegistry, 
-        registry_doc2: EntityRegistry
-        ) -> List[SourceLevelRelationship]:
-
-    parsed_triples: List[ParsedTriple] = []
-
-    source_level_relationships: List[SourceLevelRelationship] = []
-
-    for response in responses:
-        parsed_triples.extend(parse_response_to_triples(response))
+    collapsed_triples: Dict[Tuple[str, str, str, str, str], ParsedTriple] = {}
 
     for triple in parsed_triples:
-        source_level_relationships.append(triple_to_entity(triple, registry_doc1, registry_doc2))
 
-    return source_level_relationships
+        if "." not in triple.subject_id or "." not in triple.object_id:
+            raise ValueError(
+                "Expected flattened terminal-value paths containing a dot: "
+                f"{triple.subject_id}, {triple.object_id}"
+            )
+        
+        subject_id = triple.subject_id.rsplit(".", 1)[0]
+        object_id = triple.object_id.rsplit(".", 1)[0]
+
+        normalized_triple = ParsedTriple(
+            subject_document_id=triple.subject_document_id,
+            subject_id=subject_id,
+            predicate=triple.predicate,
+            object_document_id=triple.object_document_id,
+            object_id=object_id
+        )
+
+        key = (
+            normalized_triple.subject_document_id,
+            normalized_triple.subject_id,
+            normalized_triple.predicate,
+            normalized_triple.object_document_id,
+            normalized_triple.object_id
+        )
+
+        collapsed_triples[key] = normalized_triple
+
+    return list(collapsed_triples.values())

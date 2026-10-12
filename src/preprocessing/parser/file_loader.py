@@ -1,0 +1,83 @@
+
+
+from pathlib import Path
+from src.preprocessing import load_json_file, load_xml_file, preprocess_text
+from src.types import FileData
+from typing import List
+
+SUPPORTED_FILE_TYPES = {".json", ".xml"}
+
+
+def load_documents(
+    input_files: list[str] | None = None,
+    input_dir: str | None = None,
+) -> List[FileData]:
+
+    file_paths = collect_files(input_files, input_dir)
+
+    documents: List[FileData] = []
+
+    for file_path in file_paths:
+        document = process_file(file_path)
+
+        if document is not None:
+            documents.append(document)
+
+    return documents
+
+def collect_files(
+    input_files: list[str] | None = None,
+    input_dir: str | None = None,
+) -> List[Path]:
+
+    files = []
+
+    if input_files:
+        files.extend(Path(file) for file in input_files)
+
+    if input_dir:
+        files.extend(Path(input_dir).glob("*"))
+
+    files: List[Path] = [
+        file
+        for file in files
+        if file.is_file() and file.suffix in SUPPORTED_FILE_TYPES
+    ]
+
+    print(f"Collected {len(files)} input files")
+
+    return files
+
+def process_file(file_path: Path) -> FileData | None:
+
+    if file_path.suffix == ".json":
+        data = load_json_file(file_path)
+        if data is None:
+            print(f"Skipping file due to loading error: {file_path}")
+            return None
+        validate_json_root(data, file_path)
+
+    elif file_path.suffix == ".xml":
+        data = load_xml_file(file_path)
+
+    else:
+        raise ValueError(f"Invalid file format: {file_path}")
+
+    if data is None:
+        print(f"Skipping file due to loading error: {file_path}")
+        return None
+
+    file_data = FileData(file_path, data)
+
+    preprocess_text(file_data)
+
+    return file_data
+
+def validate_json_root(data: object, filepath: Path) -> None:
+    if not isinstance(data, dict):
+        raise ValueError(
+            f"JSON document {filepath.name} must have an object "
+            f"at the root, got {type(data).__name__}"
+        )
+
+

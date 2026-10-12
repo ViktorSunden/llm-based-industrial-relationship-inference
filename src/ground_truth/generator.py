@@ -2,7 +2,7 @@
 
 
 from src.types.entity import EntityRegistry, Entity
-from src.types.relationship import GroundTruthRelationship, GroundTruthProvenance
+from src.types.relationship import Relationship, Provenance
 from src.preprocessing.parser import load_json_file
 from typing import List, Dict
 
@@ -19,6 +19,7 @@ class GroundTruthGenerator:
             registry.get_document_name() + registry.get_document_type(): registry
             for registry in registries
         }
+        self.provenance_counter = 0
 
     def get_entity(self, entity_id: str, document: str) -> Entity:
 
@@ -38,7 +39,7 @@ class GroundTruthGenerator:
 
         return entity
 
-    def create_relationship(self, relationship: dict) -> GroundTruthRelationship:
+    def create_relationship(self, relationship: dict) -> Relationship:
         subject_document = relationship["subject_document"]
         predicate = relationship["predicate"]
         object_document = relationship["object_document"]
@@ -53,7 +54,7 @@ class GroundTruthGenerator:
             object_document
         )
         
-        provenance: List[GroundTruthProvenance] = []
+        provenance: List[Provenance] = []
         
         for prov in relationship["provenance"]:
         
@@ -67,27 +68,30 @@ class GroundTruthGenerator:
                 object_document
             )
         
-            provenance.append(GroundTruthProvenance(
+            provenance.append(Provenance(
+                self.provenance_counter,
                 subject_source_entity,
-               object_source_entity,
+                object_source_entity,
                 subject_document,
                 object_document
             ))
+
+            self.provenance_counter += 1
         
-        return GroundTruthRelationship(
+        return Relationship(
             subject_entity,
             predicate,
             object_entity,
             provenance
         )
         
-    def process_file(self) -> List[GroundTruthRelationship]:
+    def process_file(self) -> List[Relationship]:
 
         data = load_json_file(self.file_path)
 
         json_ground_truth_relationships = data["ground_truth_relationships"]
 
-        ground_truth_relationships: List[GroundTruthRelationship] = []
+        ground_truth_relationships: List[Relationship] = []
 
         for relationship in json_ground_truth_relationships:
             ground_truth_relationships.append(self.create_relationship(relationship))

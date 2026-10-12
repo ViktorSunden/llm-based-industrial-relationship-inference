@@ -2,23 +2,38 @@
 
 from src.llm.prompt import create_window_prompt, create_entity_prompt
 from src.llm.api import generate_response
-from src.types.llm import Response
-from src.types.chunking import ChunkPair
-from src.config.experiment_config import ChunkingMethod
+from src.types.llm import Response, ResponseDict
+from src.types.chunking import ChunkPair, ChunkPairDict
+from src.types.experiment_config import ChunkingMethod
 
 from typing import List
 
-def llm_handler(chunkpairs: List[ChunkPair], strategy: ChunkingMethod) -> List[Response]:  
+
+def llm_handler(chunk_pairs: ChunkPairDict, strategy: ChunkingMethod) -> ResponseDict:
+
+    response_dict: ResponseDict = {}
+
+    document_combinations = chunk_pairs.keys()
+
+    for doc_pair in document_combinations:
+
+        responses: List[Response] = llm_infer_chunkpairs(chunk_pairs[doc_pair], strategy)
+
+        response_dict[doc_pair] = responses
+
+    return response_dict
+
+def llm_infer_chunkpairs(chunkpairs: List[ChunkPair], strategy: ChunkingMethod) -> List[Response]:  
 
     responses: List[Response] = []
 
-    if strategy == None:
-        raise ValueError("Please define experiment strategy to use llm handler")
+    if strategy is None:
+        raise ValueError("Please define chunking strategy to use llm handler")
 
     for pair in chunkpairs:
 
 
-        if strategy == "entity":
+        if strategy == ChunkingMethod.ENTITY:
             prompt_text = create_entity_prompt(pair)
     
         else:

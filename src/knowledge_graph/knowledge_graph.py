@@ -1,8 +1,8 @@
 
 
 
-from rdflib import Graph, URIRef, Literal
-from src.types.relationship import Relationship
+from rdflib import Graph, URIRef
+from src.types.relationship import Relationship, Provenance, GraphType
 from src.types.entity import Entity
 from typing import List
 from src.knowledge_graph.vocabulary import (
@@ -15,29 +15,52 @@ from src.knowledge_graph.vocabulary import (
     SOURCE_OBJECT_ENTITY,
     SUBJECT_DOCUMENT,
     OBJECT_DOCUMENT,
-    CHUNKING_STRATEGY,
-    CHUNK_SIZE,
-    RUN_NO
 )
 
 class KnowledgeGraph:
 
-    def __init__(self):
+    def __init__(self, graph_type: GraphType):
         self.graph = Graph()
         self.graph.bind("ex", EX)
+        self.graph_type: GraphType = graph_type
 
     def entity_uri(self, entity: Entity) -> URIRef:
         return EX[f"entity/{entity.document_id}/{entity.entity_id}"]
 
     def relationship_uri(self, relationship: Relationship):
-        return EX[
-            f"relationship/"
-            f"{relationship.subject.entity_id}_"
-            f"{relationship.predicate}_"
-            f"{relationship.object.entity_id}"
-        ]
+        if self.graph_type == "inferred_relationship":
+            return EX[
+                f"relationship/"
+                f"{relationship.subject.entity_id}_"
+                f"{relationship.subject.document_id}_"
+                f"{relationship.predicate}_"
+                f"{relationship.object.entity_id}_"
+                f"{relationship.object.document_id}"
+            ]
+        else:
+            return EX[
+                f"ground_truth_relationship/"
+                f"{relationship.subject.entity_id}_"
+                f"{relationship.subject.document_id}_"
+                f"{relationship.predicate}_"
+                f"{relationship.object.entity_id}_"
+                f"{relationship.object.document_id}"
+            ]
+
+    def provenance_uri(self, provenance: Provenance):
+
+        if self.graph_type == "inferred_relationship":
+            return EX[
+                f"provenance/{provenance.provenance_id}"
+            ]
+        else: 
+            return EX[
+                f"ground_truth_provenance/{provenance.provenance_id}"
+            ]
+
 
     def add_relationships(self, relationships: List[Relationship]):
+        
         for relationship in relationships:
             self.add_relationship(relationship)
 
@@ -67,9 +90,7 @@ class KnowledgeGraph:
 
         for provenance in relationship.provenance:
 
-            provenance_uri = EX[
-                f"provenance/{provenance.provenance_id}"
-            ]
+            provenance_uri = self.provenance_uri(provenance)
 
             self.graph.add(
                 (
@@ -111,29 +132,6 @@ class KnowledgeGraph:
                 )
             )
 
-            self.graph.add(
-                (
-                    provenance_uri, 
-                    CHUNKING_STRATEGY, 
-                    Literal(provenance.chunking_strategy)
-                )
-            )
-
-            self.graph.add(
-                (
-                    provenance_uri, 
-                    CHUNK_SIZE, 
-                    Literal(provenance.chunk_size)
-                )
-            )
-
-            self.graph.add(
-                (
-                    provenance_uri, 
-                    RUN_NO, 
-                    Literal(provenance.run_no)
-                )
-            )
 
     def serialize(self, path: str):
 
@@ -143,12 +141,12 @@ class KnowledgeGraph:
         )
 
     @classmethod    
-    def graph_from_file(self, path: str):
-        knowledge_graph = self()
+    def graph_from_file(cls, path: str, graph_type: GraphType):
+        knowledge_graph = cls(graph_type)
 
         knowledge_graph.graph.parse(
             source=path,
-            format="turle"
+            format="turtle"
         )
 
         return knowledge_graph

@@ -29,7 +29,7 @@ def find_existing_parent_entity(source_path: str, entity_paths: set[str]) -> str
 def identify_entities(file: FileData) -> List[Entity]:
 
     normalized_data: FlatItemList = file.get_normalized_data()
-    document_id = file.get_file_name() + file.get_file_type()
+    document_id = file.document_id
     if not normalized_data:
         return []
 

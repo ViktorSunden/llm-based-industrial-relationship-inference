@@ -1,6 +1,7 @@
 
 from typing import Dict, List, Any, Optional
 from dataclasses import dataclass, field
+from pathlib import Path
 
 @dataclass
 class Entity:
@@ -32,11 +33,7 @@ class Attribute:
 @dataclass
 class EntityRegistry:
 
-    document_name: str
-
     document_id: str
-
-    document_type: str
 
     entities: Dict[str, Entity] = field(default_factory=dict)
 
@@ -60,7 +57,7 @@ class EntityRegistry:
     def add_entities(self, entities: List[Entity]):
 
         for e in entities:
-            if e.document_id != self.document_name + self.document_type:
+            if e.document_id != self.document_id:
                 raise ValueError("Entity does not belong to this registry")
             self.add_entity(e)
 
@@ -81,7 +78,7 @@ class EntityRegistry:
         return self.document_id
 
     def get_document_name(self) -> str:
-        return self.document_name
+        return Path(self.document_id).stem
 
     def get_document_type(self) -> str:
-        return self.document_type
+        return Path(self.document_id).suffix

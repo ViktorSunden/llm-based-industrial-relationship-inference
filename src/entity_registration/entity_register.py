@@ -9,15 +9,21 @@ from typing import List
 import json
 from pathlib import Path
 
+def create_entity_registries(files: FileData) -> List[EntityRegistry]:
+
+    registries: List[EntityRegistry] = []
+
+    for file in files:
+        registry = create_entity_registry(file)
+        save_registry_json()
+        registries.append(registry)
+
+
 def create_entity_registry(file: FileData) -> EntityRegistry:
 
     normalized_data = file.get_normalized_data()
 
-    document_name = file.get_file_name()
-
-    document_type = file.get_file_type()
-
-    document_id = file.id_hash
+    document_id = file.document_id
 
     if not document_id:
         raise ValueError("File has no document id")
@@ -26,8 +32,6 @@ def create_entity_registry(file: FileData) -> EntityRegistry:
         raise ValueError("File has no normalized data")
 
     registry = EntityRegistry(
-        document_name=document_name,
-        document_type=document_type,
         document_id=document_id
     )
 
@@ -41,13 +45,9 @@ def create_entity_registry(file: FileData) -> EntityRegistry:
 def serialize_entities(registry: EntityRegistry) -> dict:
 
     doc_id = registry.get_document_id()
-    document_name = registry.get_document_name()
-    document_type = registry.get_document_type()
     entities: List[Entity] = registry.get_entities()
 
     return {
-        "document_name": document_name,
-        "document_type": document_type,
         "document_id": doc_id,
         "entities": [
             {
@@ -69,7 +69,7 @@ def save_registry_json(registry: EntityRegistry):
     document_type = registry.get_document_type()
     payload = serialize_entities(registry)
 
-    path = Path("data") / f"{document_name}_{document_type}_entity_registry.json"
+    path = Path("data/registers") / f"{document_name}_{document_type}_entity_registry.json"
 
     try:
 
@@ -82,9 +82,12 @@ def save_registry_json(registry: EntityRegistry):
     except Exception as e:
         print(f"Unknown error when trying to write to file: {path}: {e}")
 
-def extract_registry_json(document_name: str, document_type: str, document_id: str) -> EntityRegistry | None:
+def extract_registry_json(document_id: str) -> EntityRegistry | None:
 
-    path = Path("data") / f"{document_name}_{document_type}_entity_registry.json"
+    document_name = Path(document_id).stem
+    document_type = Path(document_id).suffix
+
+    path = Path("data/registers") / f"{document_name}_{document_type}_entity_registry.json"
 
     try:
         with open(path, "r", encoding="utf-8") as f:
@@ -96,8 +99,6 @@ def extract_registry_json(document_name: str, document_type: str, document_id: s
         
         register = EntityRegistry(
             document_id=document_id,
-            document_name=document_name,
-            document_type=data["document_type"]
         )
 
         for e in data["entities"]:
@@ -112,7 +113,7 @@ def extract_registry_json(document_name: str, document_type: str, document_id: s
 
             entity = Entity(
                 entity_id=e["entity_id"],
-                document_id=document_name + document_type,
+                document_id=document_id,
                 root_entity_id=e["root_entity_id"],
                 parent_entity_id=e["parent_entity_id"],
                 attributes=attributes
@@ -120,7 +121,7 @@ def extract_registry_json(document_name: str, document_type: str, document_id: s
             
             register.add_entity(entity)
 
-        print(f"Successfully retrieved register from file: {document_name + document_type}")
+        print(f"Successfully retrieved register from file: {document_id}")
         return register
 
     
