@@ -52,10 +52,10 @@ class RemovedRelationshipGraph:
                     object_uri = self.entity_uri(second[0], second[1])
                     
                     candidate_uri = self.candidate_uri(
-                        pair.left.document_id,
-                        entity_a,
-                        pair.right.document_id,
-                        entity_b,
+                        first[0],
+                        first[1],
+                        second[0],
+                        second[1],
                     )
 
                     self.graph.add((candidate_uri, SUBJECT, subject_uri))

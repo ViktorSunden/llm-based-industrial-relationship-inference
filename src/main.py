@@ -1,37 +1,13 @@
 
-from src.chunking.window_chunking import windowChunking
-from src.chunking.entity_chunking import entityChunking
+from src.preprocessing import load_json_file
 
-from src.preprocessing import load_documents, load_json_file
-
-from src.entity_registration.entity_register import create_entity_registry, save_registry_json, extract_registry_json
-
-from src.candidate_pairing.similarity_matcher import SimilarityMatcher, format_chunk
-
-from src.llm.prompt import create_window_prompt, create_entity_prompt
-from src.llm import handler
-
-from src.relationship_postprocessing import response_to_entities_handler, RelationshipPostProcessor
-
-from src.knowledge_graph import KnowledgeGraph, get_ground_truth_matches, get_inferrence_matches
-
-from src.ground_truth import GroundTruthGenerator
+from src.experiment_pipeline import ExperimentPipeline
 
 from src.types import ExperimentConfig, ChunkingMethod, predicateV1
 
-from src.types.entity import Entity, EntityRegistry
-from src.types.preprocessing import FileData
-from src.types.chunking import Chunk, ChunkPair
-from src.types.llm import Response
-from src.types.postprocessing import SourceLevelRelationship
-from src.types.relationship import Relationship
 
-from itertools import combinations
-from typing import List, Dict
 from pathlib import Path
-from rdflib import Graph
 import argparse
-import json
 
 
 def create_run_directory(run_no: int) -> Path:
@@ -56,15 +32,36 @@ def load_experiment_config(config) -> ExperimentConfig:
 
     data = load_json_file(config)
 
+    chunking_strategy = data["chunking_strategy"]
+
+    if chunking_strategy == "full":
+        chunking_strategy = ChunkingMethod.FULL
+
+    elif chunking_strategy == "window":
+            chunking_strategy = ChunkingMethod.WINDOW
+
+    elif chunking_strategy == "entity":
+            chunking_strategy = ChunkingMethod.ENTITY
+
+    else:
+         raise ValueError(
+              f"Unsupported chunking_strategy: {chunking_strategy} in config file"
+         )
+
+    
+
     return(ExperimentConfig(
-        data["segmentation_strategy"],
+        chunking_strategy,
         data["chunk_size"],
         data["similarity_matching"],
-        data["similarity_threshold"]
+        data["similarity_threshold"],
+        Path(data["ground_truth_path"])
     ))
 
 def main(args):
 
+    input_files = args.input
+    input_dir = args.input_dir
     config: ExperimentConfig = load_experiment_config(args.config_file)
 
     run_dir = create_run_directory(args.run_no)
@@ -72,6 +69,8 @@ def main(args):
     pipeline = ExperimentPipeline(
         config=config,
         run_dir=run_dir,
+        input_dir=input_dir,
+        input_files=input_files
         
     )
 

@@ -55,15 +55,22 @@ class SimilarityMatcher:
 
         similarities = self.model.similarity(embeddings1, embeddings2)
 
+
+
         similar_pairs: List[ChunkPair] = []
         removed_pairs: List[ChunkPair] = []
         total_pairs = 0
 
-        print(f"\nStarting similarity matching: {doc1_id} <-> {doc2_id}")
+        print(f"\nStarting similarity matching between: {doc1_id} <-> {doc2_id}")
 
         for i, chunk1 in enumerate(chunks1):
             for j, chunk2 in enumerate(chunks2):
                 similarity = similarities[i, j]
+
+                print(
+                    f"{chunk1.id} <-> {chunk2.id}: "
+                    f"similarity={similarity:.3f}, "
+                )
                 if similarity >= threshold:
                     similar_pairs.append(
                         ChunkPair(left=chunk1, right=chunk2)
@@ -75,9 +82,8 @@ class SimilarityMatcher:
                 total_pairs += 1
 
         total_pairs = len(similar_pairs) + len(removed_pairs)
-        selected_ratio = len(similar_pairs) / total_pairs if total_pairs else 0.0
 
-        print(f"\nCompleted similarity matching: {doc1_id} <-> {doc2_id}")
+        print(f"\nCompleted similarity matching between: {doc1_id} <-> {doc2_id}")
         print(f"Selected {len(similar_pairs)} / {total_pairs} pairs")
 
         return similar_pairs, removed_pairs

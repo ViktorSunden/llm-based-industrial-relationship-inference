@@ -1,23 +1,20 @@
 
-from src.types.chunking import ChunkPair
-from src.types.relationship import Relationship
-from src.types.experiment_config import ChunkingMethod
-from typing import List
+from src.types.evaluation import CandidateRemovalResult
+from src.knowledge_graph.querying import get_removed_relationship_matches
 from rdflib import Graph
+from typing import List
 
-def evaluate_candidate_filtering(removed_pairs: List[ChunkPair], ground_truth: Graph, chunking_strategy: ChunkingMethod) -> List[Relationship]:
+def evaluate_candidate_filtering(graph: Graph) -> CandidateRemovalResult:
 
-    removed_relationships: List[Relationship] = []
+    rows = list(get_removed_relationship_matches(graph))
 
-    removed_entity_pairs = {}
+    removed_relationships = {
+        row.gtRelationship
+        for row in rows
+    }
 
-    if chunking_strategy == ChunkingMethod.ENTITY:
-
-        for pair in removed_pairs:
-            pair.left.entity_ids
-            pair.right.entity_ids
-
-    else:
-        for pair in removed_pairs:
-            removed_entity_pairs
+    return CandidateRemovalResult(
+        result_removed_relationship_query=rows,
+        removed_relationships=len(removed_relationships),
+    )
 

@@ -1,0 +1,21 @@
+
+from rdflib import Graph
+
+from src.evaluation.inference_evaluation import evaluate_inference
+from src.evaluation.candidate_evaluation import evaluate_candidate_filtering
+from src.types.evaluation import InferenceResult, CandidateRemovalResult
+
+from typing import Tuple
+
+def evaluation(relationship_kg: Graph, ground_truth_kg: Graph, removed_relationships_graph: Graph) -> Tuple[InferenceResult, CandidateRemovalResult]:
+
+    inference_evaluation_graph: Graph = relationship_kg + ground_truth_kg
+
+    inference_results: InferenceResult = evaluate_inference(inference_evaluation_graph)
+
+    candidate_evaluation_graph: Graph = removed_relationships_graph + ground_truth_kg
+
+    candidate_removal_results: CandidateRemovalResult = evaluate_candidate_filtering(candidate_evaluation_graph)
+
+    return inference_results, candidate_removal_results
+    

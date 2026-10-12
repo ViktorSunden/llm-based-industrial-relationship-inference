@@ -3,7 +3,7 @@ from src.types.experiment_config import ChunkingMethod
 from src.types.entity import EntityRegistry
 from src.types.llm import Response, ResponseDict
 from src.types.postprocessing import SourceLevelRelationship, ParsedTriple
-from src.relationship_postprocessing import parse_response_to_triples, collapse_path_to_entity
+from src.relationship_postprocessing.response_parsing import parse_response_to_triples, collapse_path_to_entity
 
 from typing import List
 
@@ -15,7 +15,7 @@ def response_to_entities_handler(
         ) -> List[SourceLevelRelationship]:
 
     registries_by_id = {
-        registry.get_document_id(): registries
+        registry.get_document_id(): registry
         for registry in registries
     }
 

@@ -12,7 +12,6 @@ client = OpenAI(
 
 def generate_response(prompt, model=MODEL):
 
-    print(f"Prompt: {prompt}")
     input_prompt = f"{prompt}"
     response = client.responses.create(
         model=model,

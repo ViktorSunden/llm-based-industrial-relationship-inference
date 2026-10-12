@@ -73,11 +73,11 @@ class RelationshipPostProcessor:
 
     def process(self) -> List[Relationship]:
 
-        print(f"\nStarting relationship processing...")
+        print(f"\nStarting relationship creation...")
         for source_relationship in self.source_entity_relationships:
             self.handle_relationship(source_relationship, self.provenance_counter)
 
             self.provenance_counter += 1
         
-        print(f"\nCompleted relationship processing with: {len(self.relationships.values())} relationships")
+        print(f"\nCompleted relationship creation with: {len(self.relationships.values())} relationships")
         return list(self.relationships.values())

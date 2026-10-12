@@ -129,11 +129,7 @@ def get_removed_relationship_matches(graph: Graph):
     query = """
         PREFIX ex: <urn:thesis:provenance-graph-ai:>
 
-        SELECT DISTINCT
-            ?gtRelationship
-            ?gtSubject
-            ?gtObject
-
+        SELECT DISTINCT ?gtRelationship ?gtSubject ?gtObject
         WHERE {
             ?candidate
                 ex:subject ?candidateSubject ;
@@ -144,32 +140,22 @@ def get_removed_relationship_matches(graph: Graph):
                 "urn:thesis:provenance-graph-ai:possible_relationships/"
             )
 
-            {
-                ?gtRelationship
-                    ex:subject ?gtSubject ;
-                    ex:object ?gtObject .
-
-                FILTER (
-                    ?candidateSubject = ?gtSubject &&
-                    ?candidateObject = ?gtObject
-                )
-            }
-            UNION
-            {
-                ?gtRelationship
-                    ex:subject ?gtSubject ;
-                    ex:object ?gtObject .
-
-                FILTER (
-                    ?candidateSubject = ?gtObject &&
-                    ?candidateObject = ?gtSubject
-                )
-            }
+            ?gtRelationship
+                ex:subject ?gtSubject ;
+                ex:object ?gtObject .
 
             FILTER STRSTARTS(
                 STR(?gtRelationship),
                 "urn:thesis:provenance-graph-ai:ground_truth_relationship/"
             )
+
+            FILTER (
+                (?candidateSubject = ?gtSubject &&
+                 ?candidateObject = ?gtObject)
+                ||
+                (?candidateSubject = ?gtObject &&
+                 ?candidateObject = ?gtSubject)
+            )
         }
-        """
+    """
     return graph.query(query)

@@ -41,7 +41,7 @@ def create_entity_content(entity: Entity) -> Tuple[int, str]:
         content += f"- {attr.name}: {attr.value}\n"
     content += "\n"
 
-    content_length = content.count("\n")
+    content_length = len(entity.attributes)
 
     return content_length, content
 

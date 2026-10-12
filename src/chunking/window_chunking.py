@@ -19,7 +19,8 @@ def windowChunking(input: FileData, chunk_size = 10, no_chunks: bool = False) ->
 
         chunks.append(chunk)
 
-        print(f"\nCompleted full-document chunking: {doc_id} with {len(chunks)} chunks")
+        print(f"Completed full-document chunking for: {doc_id}")
+        print(f"Generated chunks: {len(chunks)}")
 
         return chunks
     

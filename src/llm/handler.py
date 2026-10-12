@@ -15,12 +15,22 @@ def llm_handler(chunk_pairs: ChunkPairDict, strategy: ChunkingMethod) -> Respons
 
     document_combinations = chunk_pairs.keys()
 
+    print("\nStarting LLM Inference...")
+
     for doc_pair in document_combinations:
 
+        print(f"\nStarting inference on document pair: {doc_pair}")
+        print(f"Number of chunk pairs: {len(chunk_pairs[doc_pair])}")
+        
         responses: List[Response] = llm_infer_chunkpairs(chunk_pairs[doc_pair], strategy)
 
         response_dict[doc_pair] = responses
 
+        print(f"\nCompleted inference on document pair: {doc_pair}")
+        print(f"Number of responses: {len(responses)}")
+
+    print(f"\nLLM Inference Completed")
+    
     return response_dict
 
 def llm_infer_chunkpairs(chunkpairs: List[ChunkPair], strategy: ChunkingMethod) -> List[Response]:  

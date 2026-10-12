@@ -8,6 +8,7 @@ from .relationship import Relationship, Provenance, GraphType
 from .postprocessing import ParsedTriple, SourceLevelRelationship
 from .experiment_config import ChunkingMethod, ExperimentConfig
 from .predicates import predicateV1
+from .evaluation import InferenceResult, CandidateRemovalResult
 
 
 __all__ = [
@@ -21,7 +22,6 @@ __all__ = [
     'ChunkPair',
     'ChunkPairDict',
     'ChunkDict',
-
 
     #entity types
     'Entity',
@@ -37,10 +37,12 @@ __all__ = [
     'Provenance',
     'GraphType',
 
-
     #postprocessing types
     'ParsedTriple',
     'SourceLevelRelationship',
+
+    'InferenceResult',
+    'CandidateRemovalResult',
 
     'predicateV1',
     'ExperimentConfig',
