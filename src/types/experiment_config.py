@@ -17,3 +17,4 @@ class ExperimentConfig:
     similarity_matching: bool
     similarity_threshold: float
     ground_truth_path: Path
+    predicate_set_path: Path

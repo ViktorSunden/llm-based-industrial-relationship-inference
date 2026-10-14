@@ -12,6 +12,8 @@ class ParsedTriple:
     predicate: str
     object_document_id: str
     object_id: str
+    subject_chunk_id: str
+    object_chunk_id:str
 
 @dataclass
 class SourceLevelRelationship:
@@ -20,3 +22,5 @@ class SourceLevelRelationship:
     predicate: str
     object: Entity
     root_object: Entity
+    subject_chunk_id: str
+    object_chunk_id:str

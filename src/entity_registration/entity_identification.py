@@ -25,7 +25,15 @@ def find_existing_parent_entity(source_path: str, entity_paths: set[str]) -> str
     
     return None
 
-
+#------------------------------------
+# Main Entity Identification Function
+#
+# Takes a FileData Object and returns an array of Entities
+# An entity is any hierarchical path which has a direct child with a terminal value
+# Example:
+# motor.power = 200 -> motor is an entity
+# Root entities are the entities
+#------------------------------------
 def identify_entities(file: FileData) -> List[Entity]:
 
     normalized_data: FlatItemList = file.get_normalized_data()

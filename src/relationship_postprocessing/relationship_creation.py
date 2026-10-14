@@ -3,6 +3,7 @@
 from src.types.relationship import Provenance, Relationship
 from src.types.postprocessing import SourceLevelRelationship
 from src.types.preprocessing import FileData
+from src.types.predicates import PredicateSet
 from typing import List, Dict, Tuple
 
 
@@ -11,51 +12,78 @@ class RelationshipPostProcessor:
     def __init__(
             self, 
             source_entity_relationships: List[SourceLevelRelationship],
-            documents: List[FileData]
+            documents: List[FileData],
+            predicate_set: PredicateSet
             ):
 
         self.source_entity_relationships = source_entity_relationships
         self.documents = documents
-        self.relationships: Dict[Tuple[str, str, str], Relationship] = {}
+        self.relationships: Dict[Tuple[str, str, str, str, str], Relationship] = {}
+        self.predicate_set = predicate_set
 
         self.provenance_counter = 0
 
 
     def generate_provenance(self, source_relationship: SourceLevelRelationship, provenance_id: int) -> Provenance:
 
-        subject_document = None
-        object_document = None
-
-        for file in self.documents:
-            filename = file.document_id
-            if filename == source_relationship.subject.document_id:
-                subject_document = filename
-            
-            if filename == source_relationship.object.document_id:
-                object_document = filename
-
         provenance: Provenance = Provenance(
             provenance_id=f"prov_{provenance_id}",
             source_subject_entity=source_relationship.subject,
             source_object_entity=source_relationship.object,
-            subject_document=subject_document,
-            object_document=object_document,
+            subject_document=source_relationship.subject.document_id,
+            object_document=source_relationship.object.document_id,
+            subject_chunk_id=source_relationship.subject_chunk_id,
+            object_chunk_id=source_relationship.object_chunk_id
         )
 
         return provenance
 
+    def canonicalize_relationship(self, source_relationship: SourceLevelRelationship) -> SourceLevelRelationship:
+
+        root_subject = source_relationship.root_subject
+        root_object = source_relationship.root_object
+
+        subject_key = (root_subject.document_id, root_subject.entity_id)
+        object_key = (root_object.document_id, root_object.entity_id)
+
+        if object_key < subject_key:
+
+            return SourceLevelRelationship(
+                root_subject=root_object,
+                root_object=root_subject,
+                predicate=source_relationship.predicate,
+                subject=source_relationship.object,
+                object=source_relationship.subject,
+                subject_chunk_id=source_relationship.object_chunk_id,
+                object_chunk_id=source_relationship.subject_chunk_id,
+            )
+
+        return source_relationship
+
     def handle_relationship(self, source_relationship: SourceLevelRelationship, provenance_count: int) -> None:
 
-        subject = source_relationship.root_subject
-        predicate = source_relationship.predicate
-        object = source_relationship.root_object
+        s_relationship = source_relationship
 
-        provenance = self.generate_provenance(source_relationship, provenance_count)
+        predicate_spec = self.predicate_set.get(s_relationship.predicate)
+
+        if predicate_spec is None:
+            raise ValueError(f"Unknown predicate: {source_relationship.predicate}")
+
+        if predicate_spec is not None and predicate_spec.symmetric:
+            s_relationship = self.canonicalize_relationship(source_relationship)
+
+        subject = s_relationship.root_subject
+        predicate = s_relationship.predicate
+        object = s_relationship.root_object
+
+        provenance = self.generate_provenance(s_relationship, provenance_count)
 
         key = (
             subject.entity_id,
             predicate,
-            object.entity_id
+            object.entity_id,
+            subject.document_id,
+            object.document_id
         )
 
         if key in self.relationships:

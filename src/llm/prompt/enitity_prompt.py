@@ -1,9 +1,14 @@
 
 from src.types.chunking import ChunkPair
+from src.types.predicates import PredicateSet
 
+def format_predicates_for_prompt(predicate_set: PredicateSet) -> str:
+    return "\n".join(
+        f'- {predicate}'
+        for predicate in predicate_set
+    )
 
-
-def create_entity_prompt(chunkpair: ChunkPair) -> str:
+def create_entity_prompt(chunkpair: ChunkPair, predicate_set: PredicateSet) -> str:
 
     prompt = f"""
         You are given two chunks of structured entities.
@@ -41,9 +46,7 @@ def create_entity_prompt(chunkpair: ChunkPair) -> str:
         }}
 
         Available predicates:
-        - located_in
-        - same_as
-        - related_to
+        {format_predicates_for_prompt(predicate_set)}
 
         Chunk 1:
         {chunkpair.left.content}

@@ -5,11 +5,12 @@ from src.llm.api import generate_response
 from src.types.llm import Response, ResponseDict
 from src.types.chunking import ChunkPair, ChunkPairDict
 from src.types.experiment_config import ChunkingMethod
+from src.types.predicates import PredicateSet
 
 from typing import List
 
 
-def llm_handler(chunk_pairs: ChunkPairDict, strategy: ChunkingMethod) -> ResponseDict:
+def llm_handler(chunk_pairs: ChunkPairDict, strategy: ChunkingMethod, predicate_set: PredicateSet) -> ResponseDict:
 
     response_dict: ResponseDict = {}
 
@@ -22,7 +23,7 @@ def llm_handler(chunk_pairs: ChunkPairDict, strategy: ChunkingMethod) -> Respons
         print(f"\nStarting inference on document pair: {doc_pair}")
         print(f"Number of chunk pairs: {len(chunk_pairs[doc_pair])}")
         
-        responses: List[Response] = llm_infer_chunkpairs(chunk_pairs[doc_pair], strategy)
+        responses: List[Response] = llm_infer_chunkpairs(chunk_pairs[doc_pair], strategy, predicate_set)
 
         response_dict[doc_pair] = responses
 
@@ -33,7 +34,7 @@ def llm_handler(chunk_pairs: ChunkPairDict, strategy: ChunkingMethod) -> Respons
     
     return response_dict
 
-def llm_infer_chunkpairs(chunkpairs: List[ChunkPair], strategy: ChunkingMethod) -> List[Response]:  
+def llm_infer_chunkpairs(chunkpairs: List[ChunkPair], strategy: ChunkingMethod, predicate_set: PredicateSet) -> List[Response]:  
 
     responses: List[Response] = []
 
@@ -44,10 +45,10 @@ def llm_infer_chunkpairs(chunkpairs: List[ChunkPair], strategy: ChunkingMethod) 
 
 
         if strategy == ChunkingMethod.ENTITY:
-            prompt_text = create_entity_prompt(pair)
+            prompt_text = create_entity_prompt(pair, predicate_set)
     
         else:
-            prompt_text = create_window_prompt(pair)
+            prompt_text = create_window_prompt(pair, predicate_set)
 
         llm_response = generate_response(prompt_text)
 
@@ -55,6 +56,8 @@ def llm_infer_chunkpairs(chunkpairs: List[ChunkPair], strategy: ChunkingMethod) 
             response = Response(
                 chunk1_doc_id=pair.left.document_id,
                 chunk2_doc_id=pair.right.document_id,
+                chunk1_id=pair.left.id,
+                chunk2_id=pair.right.id,
                 response=llm_response
             )
             responses.append(response)

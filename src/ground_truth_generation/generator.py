@@ -3,6 +3,7 @@
 
 from src.types.entity import EntityRegistry, Entity
 from src.types.relationship import Relationship, Provenance
+from src.types.predicates import PredicateSet, load_predicate_set
 from src.preprocessing.parser import load_json_file
 from typing import List, Dict
 
@@ -11,12 +12,14 @@ class GroundTruthGenerator:
     def __init__(
             self,
             file_path: str,
-            registries: List[EntityRegistry]
+            registries: List[EntityRegistry],
+            predicate_set_path: str
         ):
 
         self.file_path = file_path
+        self.predicate_set_path = predicate_set_path
         self.registries: Dict[str, EntityRegistry] = {
-            registry.get_document_name() + registry.get_document_type(): registry
+            registry.get_document_id(): registry
             for registry in registries
         }
         self.provenance_counter = 0
@@ -39,10 +42,18 @@ class GroundTruthGenerator:
 
         return entity
 
-    def create_relationship(self, relationship: dict) -> Relationship:
+    def create_relationship(self, relationship: dict, predicate_set: PredicateSet) -> Relationship:
+
+
         subject_document = relationship["subject_document"]
         predicate = relationship["predicate"]
         object_document = relationship["object_document"]
+
+        if predicate not in predicate_set:
+            raise ValueError(
+                f"Predicate not found in configuration: {predicate}. "
+                f"Available predicates: {list(predicate_set)}"
+            )
                     
         subject_entity = self.get_entity(
             relationship["subject_entity"],
@@ -69,11 +80,11 @@ class GroundTruthGenerator:
             )
         
             provenance.append(Provenance(
-                self.provenance_counter,
-                subject_source_entity,
-                object_source_entity,
-                subject_document,
-                object_document
+                provenance_id=self.provenance_counter,
+                source_subject_entity=subject_source_entity,
+                source_object_entity=object_source_entity,
+                subject_document=subject_document,
+                object_document=object_document
             ))
 
             self.provenance_counter += 1
@@ -87,14 +98,22 @@ class GroundTruthGenerator:
         
     def process_file(self) -> List[Relationship]:
 
+        predicate_set: PredicateSet = load_predicate_set(self.predicate_set_path)
+
         data = load_json_file(self.file_path)
 
-        json_ground_truth_relationships = data["ground_truth_relationships"]
+        json_ground_truth_relationships = data.get("ground_truth_relationships")
+
+        if not isinstance(json_ground_truth_relationships, list):
+            raise TypeError(
+                f"Expected 'ground_truth_relationships' to be an array "
+                f"in file: {self.file_path}"
+            )
 
         ground_truth_relationships: List[Relationship] = []
 
         for relationship in json_ground_truth_relationships:
-            ground_truth_relationships.append(self.create_relationship(relationship))
+            ground_truth_relationships.append(self.create_relationship(relationship, predicate_set))
             
         return ground_truth_relationships
 

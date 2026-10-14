@@ -6,6 +6,8 @@ from typing import Dict, Tuple, List
 class Response:
     chunk1_doc_id: str
     chunk2_doc_id: str
+    chunk1_id: str
+    chunk2_id: str
 
     response: str
 

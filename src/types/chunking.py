@@ -3,8 +3,6 @@ from src.types.preprocessing import FlatItemList
 from dataclasses import dataclass, field
 from typing import Dict, List, Tuple
 
-
-
 @dataclass
 class Chunk:
     id: str

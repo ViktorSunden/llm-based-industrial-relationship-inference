@@ -10,7 +10,6 @@ from lxml.etree import Element
 # Main preprocessing function to normalize text data from JSON and XML files to flattened (path, value) pairs
 # -----------------------------------------------
 
-
 def preprocess_text(file_data: FileData):
 
     data = file_data.get_data()
@@ -26,6 +25,17 @@ def preprocess_text(file_data: FileData):
     file_data.set_normalized_data(flat_items)
 
 
+#------------------------------------
+# Ensures no terminal values in the root of the document,
+# Not allowed in my experiment documents and implementation
+# JSON example:
+# {
+#   value: 1
+#   something: {
+#       other values
+#   }
+# }
+#------------------------------------
 def validate_terminal_value_paths(
     normalized_data: FlatItemList,
     document_id: str,

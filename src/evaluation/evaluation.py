@@ -7,9 +7,9 @@ from src.types.evaluation import InferenceResult, CandidateRemovalResult
 
 from typing import Tuple
 
-def evaluation(relationship_kg: Graph, ground_truth_kg: Graph, removed_relationships_graph: Graph) -> Tuple[InferenceResult, CandidateRemovalResult]:
+def evaluation(relationship_kg: Graph, ground_truth_kg: Graph, predicate_graph: Graph, removed_relationships_graph: Graph) -> Tuple[InferenceResult, CandidateRemovalResult]:
 
-    inference_evaluation_graph: Graph = relationship_kg + ground_truth_kg
+    inference_evaluation_graph: Graph = relationship_kg + ground_truth_kg + predicate_graph
 
     inference_results: InferenceResult = evaluate_inference(inference_evaluation_graph)
 

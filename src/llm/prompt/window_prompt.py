@@ -1,6 +1,7 @@
 
 
 from src.types.chunking import ChunkPair, Chunk
+from src.types.predicates import PredicateSet
 
 def format_chunk(chunk: Chunk):
     content = chunk.content
@@ -9,8 +10,14 @@ def format_chunk(chunk: Chunk):
         for path, value in content
     )
 
+def format_predicates_for_prompt(predicate_set: PredicateSet) -> str:
+    return "\n".join(
+        f'- {predicate}'
+        for predicate in predicate_set
+    )
 
-def create_window_prompt(chunkpair: ChunkPair) -> str:
+
+def create_window_prompt(chunkpair: ChunkPair, predicate_set: PredicateSet) -> str:
 
     prompt = f"""
         You are given two chunks of PATH-VALUE pairs.
@@ -46,9 +53,7 @@ def create_window_prompt(chunkpair: ChunkPair) -> str:
         }}
 
         Available predicates:
-        - located_in
-        - same_as
-        - related_to
+        {format_predicates_for_prompt(predicate_set)}
 
         Chunk 1:
         {format_chunk(chunkpair.left)}

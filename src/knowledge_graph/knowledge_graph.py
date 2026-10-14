@@ -1,7 +1,7 @@
 
 
 
-from rdflib import Graph, URIRef
+from rdflib import Graph, URIRef, Literal
 from src.types.relationship import Relationship, Provenance, GraphType
 from src.types.entity import Entity
 from typing import List
@@ -15,6 +15,8 @@ from src.knowledge_graph.vocabulary import (
     SOURCE_OBJECT_ENTITY,
     SUBJECT_DOCUMENT,
     OBJECT_DOCUMENT,
+    SUBJECT_CHUNK,
+    OBJECT_CHUNK
 )
 
 class KnowledgeGraph:
@@ -131,6 +133,20 @@ class KnowledgeGraph:
                     EX[f"document/{provenance.object_document}"]
                 )
             )
+
+            if provenance.subject_chunk_id is not None:
+                self.graph.add((
+                    provenance_uri,
+                    SUBJECT_CHUNK,
+                    Literal(provenance.subject_chunk_id),
+                ))
+
+            if provenance.object_chunk_id is not None:
+                self.graph.add((
+                    provenance_uri,
+                    OBJECT_CHUNK,
+                    Literal(provenance.object_chunk_id),
+                ))
 
 
     def serialize(self, path: str):

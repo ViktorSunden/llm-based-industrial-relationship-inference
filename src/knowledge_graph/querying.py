@@ -53,11 +53,25 @@ def get_ground_truth_matches(graph: Graph):
                 )
 
                 FILTER (
-                    ?gtSourceSubject = ?inferredSourceSubject &&
                     ?gtPredicate = ?inferredPredicate &&
-                    ?gtSourceObject = ?inferredSourceObject &&
-                    ?gtSubjectDocument = ?inferredSubjectDocument &&
-                    ?gtObjectDocument = ?inferredObjectDocument
+                    (
+                        (
+                            ?gtSourceSubject = ?inferredSourceSubject &&
+                            ?gtSourceObject = ?inferredSourceObject &&
+                            ?gtSubjectDocument = ?inferredSubjectDocument &&
+                            ?gtObjectDocument = ?inferredObjectDocument
+                        )
+                        ||
+                        (
+                            ?gtSourceSubject = ?inferredSourceObject &&
+                            ?gtSourceObject = ?inferredSourceSubject &&
+                            ?gtSubjectDocument = ?inferredObjectDocument &&
+                            ?gtObjectDocument = ?inferredSubjectDocument &&
+                            EXISTS {
+                                ?gtPredicate ex:is_symmetric true .
+                            }
+                        )
+                    )
                 )
             }
         }
@@ -114,11 +128,25 @@ def get_inferrence_matches(graph: Graph):
                 )
 
                 FILTER (
-                    ?inferredSourceSubject = ?gtSourceSubject &&
-                    ?inferredPredicate = ?gtPredicate &&
-                    ?inferredSourceObject = ?gtSourceObject &&
-                    ?inferredSubjectDocument = ?gtSubjectDocument &&
-                    ?inferredObjectDocument = ?gtObjectDocument
+                    ?gtPredicate = ?inferredPredicate &&
+                    (
+                        (
+                            ?gtSourceSubject = ?inferredSourceSubject &&
+                            ?gtSourceObject = ?inferredSourceObject &&
+                            ?gtSubjectDocument = ?inferredSubjectDocument &&
+                            ?gtObjectDocument = ?inferredObjectDocument
+                        )
+                        ||
+                        (
+                            ?gtSourceSubject = ?inferredSourceObject &&
+                            ?gtSourceObject = ?inferredSourceSubject &&
+                            ?gtSubjectDocument = ?inferredObjectDocument &&
+                            ?gtObjectDocument = ?inferredSubjectDocument &&
+                            EXISTS {
+                                ?gtPredicate ex:is_symmetric true .
+                            }
+                        )
+                    )
                 )
             }
         }

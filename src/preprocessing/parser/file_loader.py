@@ -8,6 +8,9 @@ from typing import List
 SUPPORTED_FILE_TYPES = {".json", ".xml"}
 
 
+#------------------------------------
+# Main Document loading Function
+#------------------------------------
 def load_documents(
     input_files: list[str] | None = None,
     input_dir: str | None = None,
@@ -25,6 +28,11 @@ def load_documents(
 
     return documents
 
+
+#------------------------------------
+# Collects the input paths from the input directory or
+# input files specified in the command line
+#------------------------------------
 def collect_files(
     input_files: list[str] | None = None,
     input_dir: str | None = None,
@@ -48,6 +56,10 @@ def collect_files(
 
     return files
 
+#------------------------------------
+# Loads a json or xml file and constructs path-value
+# representations
+#------------------------------------
 def process_file(file_path: Path) -> FileData | None:
 
     if file_path.suffix == ".json":
@@ -73,6 +85,11 @@ def process_file(file_path: Path) -> FileData | None:
 
     return file_data
 
+
+#------------------------------------
+# Ensures no arrays in the root of the JSON file,
+# has to be a dict {}
+#------------------------------------
 def validate_json_root(data: object, filepath: Path) -> None:
     if not isinstance(data, dict):
         raise ValueError(
