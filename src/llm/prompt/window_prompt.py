@@ -3,6 +3,9 @@
 from src.types.chunking import ChunkPair, Chunk
 from src.types.predicates import PredicateSet
 
+# ----------------------------------------------------------
+# Formats the path,value pairs of a chunk into a prompt string representation
+# ----------------------------------------------------------
 def format_chunk(chunk: Chunk):
     content = chunk.content
     return "\n".join(
@@ -10,13 +13,21 @@ def format_chunk(chunk: Chunk):
         for path, value in content
     )
 
+# ----------------------------------------------------------
+# Formats the selected predicates into a prompt string representation
+# ----------------------------------------------------------
 def format_predicates_for_prompt(predicate_set: PredicateSet) -> str:
     return "\n".join(
         f'- {predicate}'
         for predicate in predicate_set
     )
 
-
+# ----------------------------------------------------------
+# Creates a prompt for inferring relationships between two chunks
+# with its allowed predicate set for window based chunking
+#
+# LLM expected to return a JSON array of inferred relationships
+# ----------------------------------------------------------
 def create_window_prompt(chunkpair: ChunkPair, predicate_set: PredicateSet) -> str:
 
     prompt = f"""

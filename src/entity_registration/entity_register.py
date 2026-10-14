@@ -9,7 +9,10 @@ from typing import List
 import json
 from pathlib import Path
 
-def create_entity_registries(files: FileData) -> List[EntityRegistry]:
+# ----------------------------------------------------------
+# Creates entity registries from several files
+# ----------------------------------------------------------
+def create_entity_registries(files: List[FileData]) -> List[EntityRegistry]:
 
     registries: List[EntityRegistry] = []
 
@@ -47,7 +50,9 @@ def create_entity_registry(file: FileData) -> EntityRegistry:
 
     return registry
 
-
+# ----------------------------------------------------------
+# Serializes entity registries into json format
+# ----------------------------------------------------------
 def serialize_entities(registry: EntityRegistry) -> dict:
 
     doc_id = registry.get_document_id()
@@ -69,6 +74,9 @@ def serialize_entities(registry: EntityRegistry) -> dict:
         ],     
     }
 
+# ----------------------------------------------------------
+# Saving entity registry in JSON file, in directory data/registries
+# ----------------------------------------------------------
 def save_registry_json(registry: EntityRegistry):
 
     document_name = registry.get_document_name()
@@ -88,6 +96,9 @@ def save_registry_json(registry: EntityRegistry):
     except Exception as e:
         print(f"Unknown error when trying to write to file: {path}: {e}")
 
+# ----------------------------------------------------------
+# Extracy entity registry from JSON file, using a document name from which the entity was derived
+# ----------------------------------------------------------
 def extract_registry_json(document_id: str) -> EntityRegistry:
     
     document_path = Path(document_id)

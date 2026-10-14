@@ -4,6 +4,16 @@ from src.types.chunking import ChunkPairDict, ChunkDict, ChunkPair
 from src.candidate_pairing import SimilarityMatcher
 from itertools import combinations
 
+# ----------------------------------------------------------
+# Handler for similarity matching between chunks
+#
+# Makes comparisons between chunks from every unique document combination
+#
+# If similarity matching is False, returns all possible chunk pairs
+#
+# Returns both selected and removed pairs and uses the SimilarityMatcher
+# class to select relationships using text embeddings and similarity score
+# ----------------------------------------------------------
 def select_candidate_pairs(
         chunks: ChunkDict, 
         similarity_threshold: float, 

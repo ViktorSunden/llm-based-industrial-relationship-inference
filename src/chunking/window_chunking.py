@@ -4,6 +4,20 @@ from src.types.chunking import Chunk
 
 from typing import List
 
+# ----------------------------------------------------------
+# Main function for window based chunking and full document chunking
+#
+# Takes a filedatobjects path value pairs and groups them in chunks 
+# according to the specified chunk size
+# Chunk size is the amount of path value pairs in a chunk
+# 
+# Each chunk has a unique chunk id consisting of document name and a number
+# assuming that document name is unique
+#
+# This function is also used for full document chunking selected through
+# the no_chunks argument and setting it to True
+# This constructs one chunk of all the path value pairs in a filedata object
+# ----------------------------------------------------------
 def windowChunking(input: FileData, chunk_size = 10, no_chunks: bool = False) -> List[Chunk]:
 
     chunks: List[Chunk] = []

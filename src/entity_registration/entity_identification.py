@@ -6,13 +6,14 @@ from src.types.preprocessing import FlatItemList, FileData
 from typing import List, Dict
 from collections import defaultdict
 
+# Returns the closest hierarchical parent path from a hierarcichal path by spliting the last dot, else None
 def get_parent_path(source_path: str) -> str | None:
 
     if "." in source_path:
         return source_path.rsplit(".", 1)[0]
     return None
 
-
+# Checks if the source path has a valid parent entity, else None
 def find_existing_parent_entity(source_path: str, entity_paths: set[str]) -> str | None:
 
     current = source_path
@@ -25,15 +26,23 @@ def find_existing_parent_entity(source_path: str, entity_paths: set[str]) -> str
     
     return None
 
-#------------------------------------
-# Main Entity Identification Function
+
+# Entity Identification
+# Converts normalized path/value pairs into entities based on their
+# hierarchical structure.
 #
-# Takes a FileData Object and returns an array of Entities
-# An entity is any hierarchical path which has a direct child with a terminal value
-# Example:
-# motor.power = 200 -> motor is an entity
-# Root entities are the entities
-#------------------------------------
+# First, groups each path/value pair under its immediate parent path.
+# Each parent path becomes an entity, with its direct children represented
+# as attributes.
+#
+# Entities are created in hierarchical order, from shallower to deeper
+# paths, ensuring a consistent parent-first ordering in the entity registry.
+#
+# Next, resolves each entity's parent ID by finding the nearest ancestor
+# path that corresponds to an existing entity.
+#
+# Finally, resolves each entity's root ID by traversing its parent links
+# until the top-level entity is reached.
 def identify_entities(file: FileData) -> List[Entity]:
 
     normalized_data: FlatItemList = file.get_normalized_data()
@@ -86,16 +95,25 @@ def identify_entities(file: FileData) -> List[Entity]:
 
     entity_path_set = set(entities.keys())
 
-    # resolve hierarchy
+    # resolve parent ids
     for path, entity in entities.items():
-
         parent_path = find_existing_parent_entity(path, entity_path_set)
 
-        if parent_path in entities:
+        if parent_path is not None:
+            entity.parent_entity_id = entities[parent_path].entity_id
 
-            parent = entities[parent_path]
+    entities_by_id = {
+        entity.entity_id: entity
+        for entity in entities.values()
+    }
 
-            entity.parent_entity_id = parent.entity_id
-            entity.root_entity_id = parent.root_entity_id
+    # resolve root ids
+    for entity in entities.values():
+        current = entity
+
+        while current.parent_entity_id is not None:
+            current = entities_by_id[current.parent_entity_id]
+
+        entity.root_entity_id = current.entity_id
 
     return list(entities.values())

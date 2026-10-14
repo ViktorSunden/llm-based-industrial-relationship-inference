@@ -2,12 +2,21 @@
 from src.types.chunking import ChunkPair
 from src.types.predicates import PredicateSet
 
+# ----------------------------------------------------------
+# Formats the selected predicates into a prompt string representation
+# ----------------------------------------------------------
 def format_predicates_for_prompt(predicate_set: PredicateSet) -> str:
     return "\n".join(
         f'- {predicate}'
         for predicate in predicate_set
     )
 
+# ----------------------------------------------------------
+# Creates a prompt for inferring relationships between two chunks
+# with its allowed predicate set for entity based chunking
+#
+# LLM expected to return a JSON array of inferred relationships
+# ----------------------------------------------------------
 def create_entity_prompt(chunkpair: ChunkPair, predicate_set: PredicateSet) -> str:
 
     prompt = f"""

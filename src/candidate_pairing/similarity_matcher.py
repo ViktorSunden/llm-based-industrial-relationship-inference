@@ -3,6 +3,9 @@ from sentence_transformers import SentenceTransformer
 from typing import List, Tuple
 from src.types.chunking import Chunk, ChunkPair
 
+# ----------------------------------------------------------
+# Format chunk content into a string if path value representation
+# ----------------------------------------------------------
 def format_chunk(chunk: Chunk):
     content = chunk.content
     if isinstance(content, str):
@@ -12,7 +15,9 @@ def format_chunk(chunk: Chunk):
         for path, value in content
     )
 
-
+# ----------------------------------------------------------
+# Class for similarity matching using text embedding using SentenceTransformers
+# ----------------------------------------------------------
 class SimilarityMatcher:
 
     def __init__(

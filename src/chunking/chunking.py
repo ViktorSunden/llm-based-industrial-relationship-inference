@@ -3,6 +3,9 @@ from typing import List
 from src.chunking import entityChunking, windowChunking
 from src.types import FileData, EntityRegistry, ChunkingMethod, ChunkDict
 
+# ----------------------------------------------------------
+# Handler for entity chunking
+# ----------------------------------------------------------
 def create_chunks(registers: List[EntityRegistry], input_files: List[FileData], chunking_strategy: ChunkingMethod, chunk_size: int | None) -> ChunkDict:
 
     chunks: ChunkDict = {}

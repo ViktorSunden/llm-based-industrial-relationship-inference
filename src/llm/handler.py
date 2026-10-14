@@ -9,7 +9,16 @@ from src.types.predicates import PredicateSet
 
 from typing import List
 
-
+# ----------------------------------------------------------
+# Main Handler for the LLM inference task
+#
+# Takes chunk pairs in a dictionary with their respective document ids as key:
+# (doc1, doc2), List[ChunkPair]
+#
+# Requires a predicate_set, and the chunking strategy
+# Returns responses in a dictionary with the compared documents as key:
+# (doc1, doc2), List[responses]
+# ----------------------------------------------------------
 def llm_handler(chunk_pairs: ChunkPairDict, strategy: ChunkingMethod, predicate_set: PredicateSet) -> ResponseDict:
 
     response_dict: ResponseDict = {}
@@ -34,6 +43,12 @@ def llm_handler(chunk_pairs: ChunkPairDict, strategy: ChunkingMethod, predicate_
     
     return response_dict
 
+# ----------------------------------------------------------
+# Performs llm inference on chunks from a document pair
+#
+# Uses create_entity_prompt to create prompts for entity based chunking
+# Uses create_window_prompt to create prompts for window based and full document chunking
+# ----------------------------------------------------------
 def llm_infer_chunkpairs(chunkpairs: List[ChunkPair], strategy: ChunkingMethod, predicate_set: PredicateSet) -> List[Response]:  
 
     responses: List[Response] = []

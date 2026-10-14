@@ -9,7 +9,8 @@ SUPPORTED_FILE_TYPES = {".json", ".xml"}
 
 
 #------------------------------------
-# Main Document loading Function
+# Main Document loading Function,
+# Loads all input files into FileData objects
 #------------------------------------
 def load_documents(
     input_files: list[str] | None = None,
@@ -30,8 +31,8 @@ def load_documents(
 
 
 #------------------------------------
-# Collects the input paths from the input directory or
-# input files specified in the command line
+# Collects the input file paths from the input directory or
+# input files specified in the command line. Ensures file types .json | .xml
 #------------------------------------
 def collect_files(
     input_files: list[str] | None = None,

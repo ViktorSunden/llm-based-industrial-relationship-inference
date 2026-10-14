@@ -27,13 +27,10 @@ def preprocess_text(file_data: FileData):
 
 #------------------------------------
 # Ensures no terminal values in the root of the document,
-# Not allowed in my experiment documents and implementation
+# Not allowed in experiment documents and implementation
 # JSON example:
 # {
 #   value: 1
-#   something: {
-#       other values
-#   }
 # }
 #------------------------------------
 def validate_terminal_value_paths(

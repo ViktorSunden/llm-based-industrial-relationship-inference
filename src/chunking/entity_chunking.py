@@ -4,7 +4,32 @@ from typing import List, Tuple
 from src.types.chunking import Chunk
 from src.types.entity import EntityRegistry, Entity
 
-
+# ----------------------------------------------------------
+# Entity-Based Chunking
+# Constructs chunks from an entity registry using a configurable chunk size.
+#
+# First, retrieves the document's root entity IDs and groups entities by
+# their root entity ID, ensuring that entities from different root hierarchies
+# are processed in separate chunking groups.
+#
+# Within each root entity group, entities are sorted by entity ID to provide
+# a consistent processing order.
+#
+# Each entity is converted into a textual representation containing its
+# entity ID and attributes. The entity's content length is measured by
+# the number of attributes it contains.
+#
+# Chunk size is measured by the number of entity attributes included
+#
+# Entities content are added to the current chunk until the chunk size
+# has been exceeded, at which point a new chunk is started. 
+#
+# This ensures no splitting of entities and a soft size limit, upwards
+#
+# Each chunk stores the concatenated textual content and the IDs of the
+# entities it contains. Chunk IDs are assigned sequentially across all root
+# entity groups, ensuring that each chunk ID is unique within the entire registry.
+# ----------------------------------------------------------
 def entityChunking(input: EntityRegistry, chunk_size: int = 15) -> List[Chunk]:
 
     registry: EntityRegistry = input
@@ -32,7 +57,10 @@ def entityChunking(input: EntityRegistry, chunk_size: int = 15) -> List[Chunk]:
 
     return chunks
 
-
+# ----------------------------------------------------------
+# Creates the string content representation for one entity
+# Also returns the length of the content
+# ----------------------------------------------------------
 def create_entity_content(entity: Entity) -> Tuple[int, str]:
 
     content = f"Entity ID: {entity.entity_id}\n"
@@ -45,8 +73,12 @@ def create_entity_content(entity: Entity) -> Tuple[int, str]:
 
     return content_length, content
 
+# ----------------------------------------------------------
+# Entity chunking logic used for constructing chunks
+# ----------------------------------------------------------
 def greedy_entity_chunking(entities: List[Entity], document_id: str, chunk_size: int = 15, chunk_id: int = 0) -> Tuple[List[Chunk], int]:
 
+    #tuple of (entity, content_length, content)
     entity_content = (
         (entity, *create_entity_content(entity))
         for entity in entities
@@ -59,8 +91,8 @@ def greedy_entity_chunking(entities: List[Entity], document_id: str, chunk_size:
 
     for (entity, content_length, content) in entity_content:
 
-        if current_chunk_size + content_length > chunk_size and chunk_content:
-            # Start a new chunk
+        # Finalize the current chunk if it already exceeds the limit.
+        if current_chunk_size > chunk_size and chunk_content:
             chunk_list.append(Chunk(f"{document_id}:{chunk_id}", document_id=document_id, content=chunk_content, entity_ids=current_entity_ids))
             chunk_id += 1
             current_entity_ids = []
@@ -71,6 +103,7 @@ def greedy_entity_chunking(entities: List[Entity], document_id: str, chunk_size:
         chunk_content += content
         current_chunk_size += content_length
 
+    #add the last chunk content
     if chunk_content:
         chunk_list.append(Chunk(f"{document_id}:{chunk_id}", document_id=document_id, content=chunk_content, entity_ids=current_entity_ids))
         chunk_id += 1
