@@ -4,7 +4,6 @@ from typing import List, Any
 from rdflib import Graph
 import json
 
-from src.types.preprocessing import FlatItemList
 from src.types.entity import EntityRegistry
 from src.types.chunking import ChunkDict, ChunkPairDict, Chunk
 from src.types.llm import ResponseDict

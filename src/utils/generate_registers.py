@@ -1,7 +1,7 @@
 
 from typing import List
 
-from src.preprocessing import load_documents
+from src.preprocessing.parser import load_documents
 from src.entity_registration import create_entity_registries
 from src.types.entity import EntityRegistry
 

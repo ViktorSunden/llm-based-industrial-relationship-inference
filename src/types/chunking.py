@@ -8,7 +8,7 @@ class Chunk:
     id: str
     document_id: str
     content: FlatItemList | str
-    entity_ids: list[str] = field(default_factory=list)
+    entity_ids: List[str] = field(default_factory=list)
 
 ChunkDict = Dict[str, List[Chunk]]
 

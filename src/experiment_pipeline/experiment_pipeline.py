@@ -10,9 +10,9 @@ from src.types.relationship import Relationship, GraphType
 from src.types.predicates import PredicateSet
 from src.types.evaluation import InferenceResult, CandidateRemovalResult
 
-from src.experiment_logger import ExperimentLogger
+from src.utils.experiment_logger import ExperimentLogger
 
-from src.preprocessing import load_documents
+from src.preprocessing.parser import load_documents
 
 from src.entity_registration import create_entity_registries
 

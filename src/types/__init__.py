@@ -7,7 +7,7 @@ from .llm import Response, ResponseDict
 from .relationship import Relationship, Provenance, GraphType
 from .postprocessing import ParsedTriple, SourceLevelRelationship
 from .experiment_config import ChunkingMethod, ExperimentConfig
-from .predicates import PredicateSet, PredicateSpec, load_predicate_set
+from .predicates import PredicateSet, PredicateSpec
 from .evaluation import InferenceResult, CandidateRemovalResult
 
 
@@ -41,12 +41,15 @@ __all__ = [
     'ParsedTriple',
     'SourceLevelRelationship',
 
+    #Result types
     'InferenceResult',
     'CandidateRemovalResult',
 
+    #Config types
     'ExperimentConfig',
     'ChunkingMethod',
 
-    'load_predicate_set',
+    #Predicate types
+    'PredicateSpec',
     'PredicateSet',
 ]

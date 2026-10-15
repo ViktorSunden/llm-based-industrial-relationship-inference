@@ -1,14 +1,12 @@
 
-from src.preprocessing import load_json_file
-
 from src.experiment_pipeline import ExperimentPipeline
 
-from src.ground_truth_generation.generate_ground_truth import generate_ground_truth
-from src.ground_truth_generation.generate_registers import generate_entity_registries
+from src.utils.ground_truth_generation import generate_ground_truth
+from src.utils import load_predicate_set, load_experiment_config, generate_entity_registries
 
-from src.types.experiment_config import ExperimentConfig, ChunkingMethod
+from src.types.experiment_config import ExperimentConfig
 
-from src.types.predicates import PredicateSet, load_predicate_set
+from src.types.predicates import PredicateSet
 
 
 from pathlib import Path
@@ -32,40 +30,6 @@ def create_run_directory(run_no: int) -> Path:
         (run_dir / directory).mkdir(parents=True, exist_ok=True)
 
     return run_dir
-
-
-
-def load_experiment_config(config) -> ExperimentConfig:
-
-    data = load_json_file(config)
-
-    chunking_strategy = data["chunking_strategy"]
-
-    if chunking_strategy == "full":
-        chunking_strategy = ChunkingMethod.FULL
-
-    elif chunking_strategy == "window":
-            chunking_strategy = ChunkingMethod.WINDOW
-
-    elif chunking_strategy == "entity":
-            chunking_strategy = ChunkingMethod.ENTITY
-
-    else:
-         raise ValueError(
-              f"Unsupported chunking_strategy: {chunking_strategy} in config file"
-         )
-
-    
-
-    return(ExperimentConfig(
-        chunking_strategy,
-        data["chunk_size"],
-        data["similarity_matching"],
-        data["similarity_threshold"],
-        Path(data["ground_truth_path"]),
-        Path(data["predicate_set_path"])
-    ))
-
 
 def main(args):
 

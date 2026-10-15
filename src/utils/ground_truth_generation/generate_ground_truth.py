@@ -1,7 +1,7 @@
 from pathlib import Path
 from typing import List
 
-from src.ground_truth_generation.generator import GroundTruthGenerator
+from src.utils.ground_truth_generation.generator import GroundTruthGenerator
 from src.entity_registration import extract_registry_json
 from src.types.entity import EntityRegistry
 from src.knowledge_graph import KnowledgeGraph

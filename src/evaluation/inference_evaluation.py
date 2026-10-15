@@ -3,8 +3,6 @@ from rdflib import Graph
 from src.knowledge_graph import get_ground_truth_matches, get_inferrence_matches
 from src.types.evaluation import InferenceResult
 
-from typing import List
-
 def provenance_key(row, prefix: str) -> tuple:
     return (
         getattr(row, f"{prefix}SourceSubject"),

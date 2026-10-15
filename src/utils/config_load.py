@@ -1,0 +1,34 @@
+from src.types.experiment_config import ExperimentConfig, ChunkingMethod
+from src.utils.json_parser import load_json_file
+from pathlib import Path
+
+def load_experiment_config(config) -> ExperimentConfig:
+
+    data = load_json_file(config)
+
+    chunking_strategy = data["chunking_strategy"]
+
+    if chunking_strategy == "full":
+        chunking_strategy = ChunkingMethod.FULL
+
+    elif chunking_strategy == "window":
+            chunking_strategy = ChunkingMethod.WINDOW
+
+    elif chunking_strategy == "entity":
+            chunking_strategy = ChunkingMethod.ENTITY
+
+    else:
+         raise ValueError(
+              f"Unsupported chunking_strategy: {chunking_strategy} in config file"
+         )
+
+    
+
+    return(ExperimentConfig(
+        chunking_strategy,
+        data["chunk_size"],
+        data["similarity_matching"],
+        data["similarity_threshold"],
+        Path(data["ground_truth_path"]),
+        Path(data["predicate_set_path"])
+    ))

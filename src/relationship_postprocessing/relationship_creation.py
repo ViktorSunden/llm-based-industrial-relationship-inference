@@ -6,7 +6,13 @@ from src.types.preprocessing import FileData
 from src.types.predicates import PredicateSet
 from typing import List, Dict, Tuple
 
-
+# ----------------------------------------------------------
+# Main class for resolving SourceLevelRelationship into root level
+# Relationships with original source level entities, documents and chunk ids
+# attached as provenance
+#
+# A
+# ----------------------------------------------------------
 class RelationshipPostProcessor:
 
     def __init__(

@@ -22,7 +22,7 @@ def create_entity_registries(files: List[FileData]) -> List[EntityRegistry]:
         registry = create_entity_registry(file)
         print(f"\nCreated entity registry for document: {registry.document_id}")
         save_registry_json(registry)
-        print(f"Saved registry to: data/registers/{registry.get_document_name()}_{registry.get_document_type()}_entity_registry.json")
+        print(f"Saved registry to: data/registries/{registry.get_document_name()}_{registry.get_document_type()}_entity_registry.json")
         registries.append(registry)
 
     return registries
@@ -83,7 +83,7 @@ def save_registry_json(registry: EntityRegistry):
     document_type = registry.get_document_type()
     payload = serialize_entities(registry)
 
-    path = Path("data/registers") / f"{document_name}_{document_type}_entity_registry.json"
+    path = Path("data/registries") / f"{document_name}_{document_type}_entity_registry.json"
 
     try:
 
@@ -104,7 +104,7 @@ def extract_registry_json(document_id: str) -> EntityRegistry:
     document_path = Path(document_id)
 
     registry_path = (
-        Path("data/registers")
+        Path("data/registries")
         / f"{document_path.stem}_{document_path.suffix}_entity_registry.json"
     )
 

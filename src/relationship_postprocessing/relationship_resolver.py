@@ -8,7 +8,33 @@ from src.relationship_postprocessing.response_parsing import parse_response_to_t
 
 from typing import List, Tuple
 
-
+# ----------------------------------------------------------
+# Response-to-Entity Handler
+# Converts LLM responses into SourceLevelRelationships by parsing
+# responses, processing duplicate relationships, and resolving entities.
+#
+# First, creates a mapping from document IDs to their entity registries
+# and processes the responses for each document pair independently.
+#
+# Each LLM response is parsed into subject-predicate-object triples,
+# preserving the document and chunk IDs associated with each entity.
+#
+# For window-based and full-document chunking, terminal-value paths
+# are collapsed into entity-level paths by removing the final path segment.
+# Relationships with identical subject paths, predicates, and object paths
+# are grouped, and their original triples are retained for logging and
+# provenance tracking.
+#
+# The resulting triples are resolved against the corresponding entity
+# registries, with their document assignments and predicates validated.
+# This resolution and validation is handled by triple_to_entity().
+#
+# Returns the resolved SourceLevelRelationships and the original ParsedTriples
+# removed during duplicate collapsing.
+#
+# This is the final processing stage in which document-pair ordering
+# is used to associate triples with the corresponding entity registries.
+# ----------------------------------------------------------
 def response_to_entities_handler(
         responses: ResponseDict, 
         registries: List[EntityRegistry],
@@ -53,6 +79,33 @@ def response_to_entities_handler(
     return source_level_relationships, deduplicated_relationships
 
 
+
+# ----------------------------------------------------------
+# Triple-to-Entity Resolution
+# Converts a ParsedTriple into a SourceLevelRelationship by resolving
+# entity IDs against their corresponding entity registries.
+#
+# First, validates that the subject and object document IDs belong
+# to the provided document pair and that the relationship connects
+# entities from different documents.
+#
+# The predicate is then checked against the configured predicate set.
+#
+# Next, selects the appropriate registry for the subject and object
+# based on their document IDs and resolves both entity IDs.
+#
+# Finally, resolves the root entity of each entity to preserve the
+# hierarchical context of the relationship.
+#
+# SourceLevelRelationships also retain original ChunkIDs for later use in 
+# provenance records
+#
+# Raises a ValueError if the document assignments, predicate, entity IDs,
+# or root entity references are invalid.
+#
+# Returns a SourceLevelRelationship containing the resolved subject,
+# object, their root entities, the predicate, and the originating chunk IDs.
+# ----------------------------------------------------------
 def triple_to_entity(
         triple: ParsedTriple, 
         registry_doc1: EntityRegistry, 
@@ -87,6 +140,7 @@ def triple_to_entity(
                 f"in predicates {list(predicate_set)}"
             )
 
+    #resolve entity order
     if triple.subject_document_id == doc1_id:
         subject_registry = registry_doc1
     else:
@@ -107,6 +161,7 @@ def triple_to_entity(
         f"\nObject registry: {object_registry.get_document_id()} and chunk {object_chunk}"
     )
 
+    #resolve entities
     subject = subject_registry.get_entity_by_id(triple.subject_id)
     object = object_registry.get_entity_by_id(triple.object_id)
 

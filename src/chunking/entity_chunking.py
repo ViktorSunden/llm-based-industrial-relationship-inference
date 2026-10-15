@@ -53,7 +53,7 @@ def entityChunking(input: EntityRegistry, chunk_size: int = 15) -> List[Chunk]:
 
         chunks.extend(entity_chunks)
 
-    print(f"\nCompleted entity chunking: {document_id} with {current_chunk_id + 1} chunks")
+    print(f"\nCompleted entity chunking: {document_id} with {current_chunk_id} chunks")
 
     return chunks
 

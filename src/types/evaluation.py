@@ -1,7 +1,6 @@
 
 
 from dataclasses import dataclass
-from src.types.relationship import Relationship
 from typing import List, Any
 
 @dataclass

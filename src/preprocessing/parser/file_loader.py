@@ -1,7 +1,8 @@
 
 
 from pathlib import Path
-from src.preprocessing import load_json_file, load_xml_file, preprocess_text
+from src.utils import load_json_file, load_xml_file
+from src.preprocessing.normalization import preprocess_text
 from src.types import FileData
 from typing import List
 

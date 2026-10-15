@@ -6,10 +6,20 @@ from collections import defaultdict
 import json
 
 
-#takes an LLM response and parses it into triples of subject, predicate, object
-#the triple also preserves the original document ids and chunk ids for generation provenance
-#this function expects the llm response to be a valid json format and to follow the structure that the prompt specifies
-#a 1 or a 2 is used to connect entity ids after inference, connecting them to their respective chunks
+# ----------------------------------------------------------
+# Parses an LLM response into subject-predicate-object triples.
+#
+# Each triple preserves the document IDs and chunk IDs associated
+# with the inferred relationship to support provenance tracking.
+#
+# The function expects the LLM response to contain valid JSON
+# following the structure specified in the prompt.
+#
+# The subject_chunk and object_chunk values identify which input
+# chunk each entity belongs to, allowing the corresponding document
+# IDs and chunk IDs to be assigned to the triple.
+# These are retained for provenance
+# ----------------------------------------------------------
 def parse_response_to_triples(response: Response) -> List[ParsedTriple] | None:
 
     if not response.response:
@@ -23,13 +33,13 @@ def parse_response_to_triples(response: Response) -> List[ParsedTriple] | None:
 
     for item in data["relationships"]:
 
-        if item["subject_chunk"] == 1:
+        if item["subject_chunk"] == 1 and item["object_chunk"] == 2:
             subject_document = response.chunk1_doc_id
             subject_chunk = response.chunk1_id
             object_document = response.chunk2_doc_id
             object_chunk = response.chunk2_id
 
-        elif item["object_chunk"] == 1:
+        elif item["object_chunk"] == 1 and item["subject_chunk"] == 2:
             subject_document = response.chunk2_doc_id
             subject_chunk = response.chunk2_id
             object_document = response.chunk1_doc_id
@@ -57,10 +67,23 @@ def parse_response_to_triples(response: Response) -> List[ParsedTriple] | None:
     return triples
 
 
-# When using window/full document chunking, path value pairs. The paths are directly connected to a terminal value -> Not entity
-# The LLM prompt returns path, predicate, path, the paths need to be collapsed to entities and possible duplicate relationships removed
-# An entity id is derived by removing the last dot of the path, then identical relationships are removed through a dict with a key of the relationship
-# All duplicated relationships are saved as their original inferred representation
+# ----------------------------------------------------------
+# Converts relationships inferred from flattened path-value pairs
+# into relationships between entities objects
+#
+# For window-based and full-document chunking, the LLM returns hierarchical 
+# path, value pairs rather than entity IDs. The paths are collapsed
+# to their parent entity paths by removing the final path segment.
+#
+# Relationships that become identical after collapsing are grouped
+# using their subject document ID, subject path, predicate, object
+# document ID, and object path.
+#
+# One collapsed relationship is retained for each group. When a group
+# contains duplicate relationships, all original inferred relationships in that
+# group are retained separately to preserve the original inference
+# representations for provenance and logging.
+# ----------------------------------------------------------
 def collapse_path_to_entity(
         parsed_triples: List[ParsedTriple],
     ) -> Tuple[List[ParsedTriple], List[ParsedTriple]]:

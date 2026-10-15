@@ -3,8 +3,9 @@
 
 from src.types.entity import EntityRegistry, Entity
 from src.types.relationship import Relationship, Provenance
-from src.types.predicates import PredicateSet, load_predicate_set
-from src.preprocessing.parser import load_json_file
+from src.types.predicates import PredicateSet
+from src.utils import load_predicate_set
+from src.utils.json_parser import load_json_file
 from typing import List, Dict
 
 class GroundTruthGenerator:

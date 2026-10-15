@@ -2,7 +2,6 @@
 from src.types.evaluation import CandidateRemovalResult
 from src.knowledge_graph.querying import get_removed_relationship_matches
 from rdflib import Graph
-from typing import List
 
 def evaluate_candidate_filtering(graph: Graph) -> CandidateRemovalResult:
 

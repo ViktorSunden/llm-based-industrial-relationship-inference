@@ -1,9 +1,7 @@
 
 
-from .json_parser import load_json_file
-from .xml_parser import load_xml_file
+from .file_loader import load_documents
 
 __all__ = [
-    'load_json_file',
-    'load_xml_file',
+    'load_documents'
 ]
