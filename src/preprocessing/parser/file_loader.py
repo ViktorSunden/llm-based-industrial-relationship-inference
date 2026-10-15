@@ -54,7 +54,7 @@ def collect_files(
         if file.is_file() and file.suffix in SUPPORTED_FILE_TYPES
     ]
 
-    print(f"Collected {len(files)} input files")
+    print(f"\nCollected {len(files)} input files")
 
     return files
 

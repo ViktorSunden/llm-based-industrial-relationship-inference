@@ -6,20 +6,23 @@ def get_ground_truth_matches(graph: Graph):
         PREFIX ex: <urn:thesis:provenance-graph-ai:>
 
         SELECT DISTINCT
-            ?gtSourceSubject
+            ?gtCanonicalSubject
             ?gtPredicate
-            ?gtSourceObject
-            ?gtSubjectDocument
-            ?gtObjectDocument
-            ?inferredSourceSubject
+            ?gtCanonicalObject
+            ?gtCanonicalSubjectDocument
+            ?gtCanonicalObjectDocument
+            ?inferredCanonicalSubject
             ?inferredPredicate
+            ?inferredCanonicalObject
+            ?inferredCanonicalSubjectDocument
+            ?inferredCanonicalObjectDocument
+            ?gtSourceSubject
+            ?gtSourceObject
+            ?inferredSourceSubject
             ?inferredSourceObject
-            ?inferredSubjectDocument
-            ?inferredObjectDocument
 
         WHERE {
-
-            # Ground-truth relationship
+            # Ground-truth relationship and provenance
             ?gtRelationship
                 ex:predicate ?gtPredicate ;
                 ex:has_provenance ?gtProvenance .
@@ -35,7 +38,52 @@ def get_ground_truth_matches(graph: Graph):
                 "urn:thesis:provenance-graph-ai:ground_truth_relationship/"
             )
 
-            # Matching inferred relationship
+            BIND(
+                EXISTS { ?gtPredicate ex:is_symmetric true }
+                AS ?gtSymmetric
+            )
+
+            BIND(
+                IF(
+                    ?gtSymmetric &&
+                    STR(?gtSourceObject) < STR(?gtSourceSubject),
+                    ?gtSourceObject,
+                    ?gtSourceSubject
+                )
+                AS ?gtCanonicalSubject
+            )
+
+            BIND(
+                IF(
+                    ?gtSymmetric &&
+                    STR(?gtSourceObject) < STR(?gtSourceSubject),
+                    ?gtSourceSubject,
+                    ?gtSourceObject
+                )
+                AS ?gtCanonicalObject
+            )
+
+            BIND(
+                IF(
+                    ?gtSymmetric &&
+                    STR(?gtSourceObject) < STR(?gtSourceSubject),
+                    ?gtObjectDocument,
+                    ?gtSubjectDocument
+                )
+                AS ?gtCanonicalSubjectDocument
+            )
+
+            BIND(
+                IF(
+                    ?gtSymmetric &&
+                    STR(?gtSourceObject) < STR(?gtSourceSubject),
+                    ?gtSubjectDocument,
+                    ?gtObjectDocument
+                )
+                AS ?gtCanonicalObjectDocument
+            )
+
+            # Optional matching inferred relationship
             OPTIONAL {
                 ?inferredRelationship
                     ex:predicate ?inferredPredicate ;
@@ -52,50 +100,86 @@ def get_ground_truth_matches(graph: Graph):
                     "urn:thesis:provenance-graph-ai:relationship/"
                 )
 
+                BIND(
+                    EXISTS { ?inferredPredicate ex:is_symmetric true }
+                    AS ?inferredSymmetric
+                )
+
+                BIND(
+                    IF(
+                        ?inferredSymmetric &&
+                        STR(?inferredSourceObject) < STR(?inferredSourceSubject),
+                        ?inferredSourceObject,
+                        ?inferredSourceSubject
+                    )
+                    AS ?inferredCanonicalSubject
+                )
+
+                BIND(
+                    IF(
+                        ?inferredSymmetric &&
+                        STR(?inferredSourceObject) < STR(?inferredSourceSubject),
+                        ?inferredSourceSubject,
+                        ?inferredSourceObject
+                    )
+                    AS ?inferredCanonicalObject
+                )
+
+                BIND(
+                    IF(
+                        ?inferredSymmetric &&
+                        STR(?inferredSourceObject) < STR(?inferredSourceSubject),
+                        ?inferredObjectDocument,
+                        ?inferredSubjectDocument
+                    )
+                    AS ?inferredCanonicalSubjectDocument
+                )
+
+                BIND(
+                    IF(
+                        ?inferredSymmetric &&
+                        STR(?inferredSourceObject) < STR(?inferredSourceSubject),
+                        ?inferredSubjectDocument,
+                        ?inferredObjectDocument
+                    )
+                    AS ?inferredCanonicalObjectDocument
+                )
+
                 FILTER (
                     ?gtPredicate = ?inferredPredicate &&
-                    (
-                        (
-                            ?gtSourceSubject = ?inferredSourceSubject &&
-                            ?gtSourceObject = ?inferredSourceObject &&
-                            ?gtSubjectDocument = ?inferredSubjectDocument &&
-                            ?gtObjectDocument = ?inferredObjectDocument
-                        )
-                        ||
-                        (
-                            ?gtSourceSubject = ?inferredSourceObject &&
-                            ?gtSourceObject = ?inferredSourceSubject &&
-                            ?gtSubjectDocument = ?inferredObjectDocument &&
-                            ?gtObjectDocument = ?inferredSubjectDocument &&
-                            EXISTS {
-                                ?gtPredicate ex:is_symmetric true .
-                            }
-                        )
-                    )
+                    ?gtSymmetric = ?inferredSymmetric &&
+                    ?gtCanonicalSubject = ?inferredCanonicalSubject &&
+                    ?gtCanonicalObject = ?inferredCanonicalObject &&
+                    ?gtCanonicalSubjectDocument = ?inferredCanonicalSubjectDocument &&
+                    ?gtCanonicalObjectDocument = ?inferredCanonicalObjectDocument
                 )
             }
         }
-        """
-        
-
+    """
     return graph.query(query)
 
 def get_inferrence_matches(graph: Graph):
     query = """
         PREFIX ex: <urn:thesis:provenance-graph-ai:>
+
         SELECT DISTINCT
-            ?inferredSourceSubject
+            ?inferredCanonicalSubject
             ?inferredPredicate
-            ?inferredSourceObject
-            ?inferredSubjectDocument
-            ?inferredObjectDocument
-            ?gtSourceSubject
+            ?inferredCanonicalObject
+            ?inferredCanonicalSubjectDocument
+            ?inferredCanonicalObjectDocument
+            ?gtCanonicalSubject
             ?gtPredicate
+            ?gtCanonicalObject
+            ?gtCanonicalSubjectDocument
+            ?gtCanonicalObjectDocument
+            ?inferredSourceSubject
+            ?inferredSourceObject
+            ?gtSourceSubject
             ?gtSourceObject
-            ?gtSubjectDocument
-            ?gtObjectDocument
 
         WHERE {
+            # Inferred relationship and provenance
             ?inferredRelationship
                 ex:predicate ?inferredPredicate ;
                 ex:has_provenance ?inferredProvenance .
@@ -111,6 +195,52 @@ def get_inferrence_matches(graph: Graph):
                 "urn:thesis:provenance-graph-ai:relationship/"
             )
 
+            BIND(
+                EXISTS { ?inferredPredicate ex:is_symmetric true }
+                AS ?inferredSymmetric
+            )
+
+            BIND(
+                IF(
+                    ?inferredSymmetric &&
+                    STR(?inferredSourceObject) < STR(?inferredSourceSubject),
+                    ?inferredSourceObject,
+                    ?inferredSourceSubject
+                )
+                AS ?inferredCanonicalSubject
+            )
+
+            BIND(
+                IF(
+                    ?inferredSymmetric &&
+                    STR(?inferredSourceObject) < STR(?inferredSourceSubject),
+                    ?inferredSourceSubject,
+                    ?inferredSourceObject
+                )
+                AS ?inferredCanonicalObject
+            )
+
+            BIND(
+                IF(
+                    ?inferredSymmetric &&
+                    STR(?inferredSourceObject) < STR(?inferredSourceSubject),
+                    ?inferredObjectDocument,
+                    ?inferredSubjectDocument
+                )
+                AS ?inferredCanonicalSubjectDocument
+            )
+
+            BIND(
+                IF(
+                    ?inferredSymmetric &&
+                    STR(?inferredSourceObject) < STR(?inferredSourceSubject),
+                    ?inferredSubjectDocument,
+                    ?inferredObjectDocument
+                )
+                AS ?inferredCanonicalObjectDocument
+            )
+
+            # Optional matching ground-truth relationship
             OPTIONAL {
                 ?gtRelationship
                     ex:predicate ?gtPredicate ;
@@ -127,30 +257,62 @@ def get_inferrence_matches(graph: Graph):
                     "urn:thesis:provenance-graph-ai:ground_truth_relationship/"
                 )
 
+                BIND(
+                    EXISTS { ?gtPredicate ex:is_symmetric true }
+                    AS ?gtSymmetric
+                )
+
+                BIND(
+                    IF(
+                        ?gtSymmetric &&
+                        STR(?gtSourceObject) < STR(?gtSourceSubject),
+                        ?gtSourceObject,
+                        ?gtSourceSubject
+                    )
+                    AS ?gtCanonicalSubject
+                )
+
+                BIND(
+                    IF(
+                        ?gtSymmetric &&
+                        STR(?gtSourceObject) < STR(?gtSourceSubject),
+                        ?gtSourceSubject,
+                        ?gtSourceObject
+                    )
+                    AS ?gtCanonicalObject
+                )
+
+                BIND(
+                    IF(
+                        ?gtSymmetric &&
+                        STR(?gtSourceObject) < STR(?gtSourceSubject),
+                        ?gtObjectDocument,
+                        ?gtSubjectDocument
+                    )
+                    AS ?gtCanonicalSubjectDocument
+                )
+
+                BIND(
+                    IF(
+                        ?gtSymmetric &&
+                        STR(?gtSourceObject) < STR(?gtSourceSubject),
+                        ?gtSubjectDocument,
+                        ?gtObjectDocument
+                    )
+                    AS ?gtCanonicalObjectDocument
+                )
+
                 FILTER (
                     ?gtPredicate = ?inferredPredicate &&
-                    (
-                        (
-                            ?gtSourceSubject = ?inferredSourceSubject &&
-                            ?gtSourceObject = ?inferredSourceObject &&
-                            ?gtSubjectDocument = ?inferredSubjectDocument &&
-                            ?gtObjectDocument = ?inferredObjectDocument
-                        )
-                        ||
-                        (
-                            ?gtSourceSubject = ?inferredSourceObject &&
-                            ?gtSourceObject = ?inferredSourceSubject &&
-                            ?gtSubjectDocument = ?inferredObjectDocument &&
-                            ?gtObjectDocument = ?inferredSubjectDocument &&
-                            EXISTS {
-                                ?gtPredicate ex:is_symmetric true .
-                            }
-                        )
-                    )
+                    ?gtSymmetric = ?inferredSymmetric &&
+                    ?gtCanonicalSubject = ?inferredCanonicalSubject &&
+                    ?gtCanonicalObject = ?inferredCanonicalObject &&
+                    ?gtCanonicalSubjectDocument = ?inferredCanonicalSubjectDocument &&
+                    ?gtCanonicalObjectDocument = ?inferredCanonicalObjectDocument
                 )
             }
         }
-        """
+    """
     return graph.query(query)
 
 def get_removed_relationship_matches(graph: Graph):

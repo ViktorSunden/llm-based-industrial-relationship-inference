@@ -9,6 +9,7 @@ from src.types.chunking import ChunkDict, ChunkPairDict, Chunk
 from src.types.llm import ResponseDict
 from src.types.postprocessing import SourceLevelRelationship, ParsedTriple
 from src.types.relationship import Relationship
+from src.types.evaluation import InferenceResult, CandidateRemovalResult
 
 class ExperimentLogger:
 
@@ -249,7 +250,7 @@ class ExperimentLogger:
         )
 
     def log_inferred_relationship_kg(self, graph: Graph) -> None:
-        output_path = self.run_dir / "knowledge_graphs/evaluation.ttl"
+        output_path = self.run_dir / "knowledge_graphs/inferred.ttl"
         graph.serialize(destination=str(output_path), format="turtle")
 
 
@@ -257,4 +258,46 @@ class ExperimentLogger:
          output_path = self.run_dir / "knowledge_graphs/evaluation.ttl"
          graph.serialize(destination=str(output_path), format="turtle")
 
-        
+    def log_experiment_results(
+        self,
+        inference_result: InferenceResult,
+        candidate_removal_result: CandidateRemovalResult,
+    ) -> None:
+        print(f"\nSaving results...")
+        # Save evaluation metrics as JSON.
+        results = {
+            "inference": {
+                "ground_truth_relationships": inference_result.ground_truth_relationships,
+                "inferred_relationships": inference_result.inferred_relationships,
+                "tp": inference_result.tp,
+                "fp": inference_result.fp,
+                "fn": inference_result.fn,
+                "precision": inference_result.precision,
+                "recall": inference_result.recall,
+                "f1_score": inference_result.f1_score,
+            },
+            "candidate_filtering": {
+                # Replace these fields with the actual fields in CandidateRemovalResult.
+                "ground_truth_relationships_removed": candidate_removal_result.removed_relationships,
+            },
+        }
+
+        self.save_json_file(
+            "evaluation/results.json",
+            results,
+        )
+        print(f"\nStored experiment results at: {self.run_dir}/evaluation/results.json")
+
+        # Save the inference evaluation graph.
+        inference_result.evaluation_graph.serialize(
+            destination=self.run_dir / "evaluation/inference_evaluation.ttl",
+            format="turtle",
+        )
+        print(f"\nStored relationship inference evaluation graph at: {self.run_dir}/evaluation/inference_evaluation.ttl")
+
+        # Save the candidate-removal evaluation graph.
+        candidate_removal_result.evaluation_graph.serialize(
+            destination=self.run_dir / "evaluation/candidate_filtering_evaluation.ttl",
+            format="turtle",
+        )
+        print(f"\nStored relationship removal evaluation graph at: {self.run_dir}/evaluation/candidate_filtering_evaluation.ttl")

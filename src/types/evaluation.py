@@ -1,15 +1,19 @@
 
 
 from dataclasses import dataclass
-from typing import List, Any
+from rdflib import Graph
 
 @dataclass
 class InferenceResult:
 
-    total_ground_truth_relationships: int
+    evaluation_graph: Graph
 
-    result_tp_fn_query: List[Any]
-    result_fp_query: List[Any]
+    ground_truth_relationships: int
+    inferred_relationships: int
+
+    precision: float
+    recall: float
+    f1_score: float
 
     tp: int
     fn: int
@@ -18,22 +22,6 @@ class InferenceResult:
 @dataclass
 class CandidateRemovalResult:
 
-    result_removed_relationship_query: List[Any]
-    removed_relationships: int
+    evaluation_graph: Graph
 
-
-@dataclass
-class Result:
-
-    precision: float
-    recall: float
-    f1_score: float
-
-    tp: int
-    fp: int
-    fn: int
-
-    inferred_relationships: int
-
-    removed_chunks: int
     removed_relationships: int

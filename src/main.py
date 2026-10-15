@@ -1,6 +1,7 @@
 
 from src.experiment_pipeline import ExperimentPipeline
 
+from src.utils.experiment_logger import Tee
 from src.utils.ground_truth_generation import generate_ground_truth
 from src.utils import load_predicate_set, load_experiment_config, generate_entity_registries
 
@@ -8,7 +9,8 @@ from src.types.experiment_config import ExperimentConfig
 
 from src.types.predicates import PredicateSet
 
-
+import sys
+from contextlib import redirect_stdout, redirect_stderr
 from pathlib import Path
 import argparse
 
@@ -32,13 +34,12 @@ def create_run_directory(run_no: int) -> Path:
     return run_dir
 
 def main(args):
-
     input_files = args.input_files
     input_dir = args.input_dir
     config: ExperimentConfig = load_experiment_config(args.config_file)
 
     predicate_set: PredicateSet = load_predicate_set(config.predicate_set_path)
-    
+
     run_dir = create_run_directory(args.run_no)
 
     pipeline = ExperimentPipeline(
@@ -46,10 +47,17 @@ def main(args):
         run_dir=run_dir,
         predicate_set=predicate_set,
         input_dir=input_dir,
-        input_files=input_files
+        input_files=input_files,
     )
 
-    pipeline.run()
+    terminal_log = run_dir / "terminal.log"
+
+    with terminal_log.open("w", encoding="utf-8") as log_file:
+        stdout_tee = Tee(sys.stdout, log_file)
+        stderr_tee = Tee(sys.stderr, log_file)
+
+        with redirect_stdout(stdout_tee), redirect_stderr(stderr_tee):
+            pipeline.run()
 
 
 

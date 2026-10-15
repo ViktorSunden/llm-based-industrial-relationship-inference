@@ -54,11 +54,18 @@ def response_to_entities_handler(
     deduplicated_relationships: List[ParsedTriple] = []
 
     for (doc1_id, doc2_id), document_responses in responses.items():
+        
         if doc1_id not in registries_by_id or doc2_id not in registries_by_id:
             raise ValueError(f"Missing entity registry for document pair: {doc1_id}, {doc2_id}")
 
         registry_doc1: EntityRegistry = registries_by_id[doc1_id]
         registry_doc2: EntityRegistry = registries_by_id[doc2_id]
+
+        print(
+            "\nResolving triple to entities for entity registers:"
+            f"\nSubject registry: {doc1_id}"
+            f"\nObject registry: {doc2_id}"
+        )
 
         parsed_triples: List[ParsedTriple] = []
 
@@ -154,12 +161,6 @@ def triple_to_entity(
         object_registry = registry_doc2
 
     object_chunk = triple.object_chunk_id
-
-    print(
-        "\nResolving triple to entities for entity registers:"
-        f"\nSubject registry: {subject_registry.get_document_id()} and chunk {subject_chunk}"
-        f"\nObject registry: {object_registry.get_document_id()} and chunk {object_chunk}"
-    )
 
     #resolve entities
     subject = subject_registry.get_entity_by_id(triple.subject_id)

@@ -62,9 +62,13 @@ class KnowledgeGraph:
 
 
     def add_relationships(self, relationships: List[Relationship]):
+
+        print(f"\nAdding relationships and provenance to RDF {self.graph_type} graph")
         
         for relationship in relationships:
             self.add_relationship(relationship)
+
+        print(f"Finished graph creation for RDF {self.graph_type} graph")
 
     def add_relationship(self, relationship: Relationship):
 
@@ -159,10 +163,11 @@ class KnowledgeGraph:
     @classmethod    
     def graph_from_file(cls, path: str, graph_type: GraphType):
         knowledge_graph = cls(graph_type)
-
+        print(f"\nExtracting RDF {graph_type} graph from file path: {path}")
         knowledge_graph.graph.parse(
             source=path,
             format="turtle"
         )
+        print(f"Successfully loaded RDF {graph_type} graph from file: {path}")
 
         return knowledge_graph

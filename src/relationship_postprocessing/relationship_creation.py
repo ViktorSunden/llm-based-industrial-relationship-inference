@@ -44,6 +44,15 @@ class RelationshipPostProcessor:
 
         return provenance
 
+    # ----------------------------------------------------------
+    # Function for canonicalizing symmetric relationships on the
+    # root level, source level entities and chunk ids stay the same for provenance
+    #
+    # Creates keys of the two root entities and documents and compares the keys
+    # providing a deterministic canonical representation of the relationship
+    # Since the documents are compared first, the canonicalization is based on
+    # document order
+    # ----------------------------------------------------------
     def canonicalize_relationship(self, source_relationship: SourceLevelRelationship) -> SourceLevelRelationship:
 
         root_subject = source_relationship.root_subject
@@ -52,18 +61,20 @@ class RelationshipPostProcessor:
         subject_key = (root_subject.document_id, root_subject.entity_id)
         object_key = (root_object.document_id, root_object.entity_id)
 
+        # reverses root relationship
         if object_key < subject_key:
 
             return SourceLevelRelationship(
                 root_subject=root_object,
                 root_object=root_subject,
                 predicate=source_relationship.predicate,
-                subject=source_relationship.object,
-                object=source_relationship.subject,
-                subject_chunk_id=source_relationship.object_chunk_id,
-                object_chunk_id=source_relationship.subject_chunk_id,
+                subject=source_relationship.subject,
+                object=source_relationship.object,
+                subject_chunk_id=source_relationship.subject_chunk_id,
+                object_chunk_id=source_relationship.object_chunk_id,
             )
 
+        # else same
         return source_relationship
 
     def handle_relationship(self, source_relationship: SourceLevelRelationship, provenance_count: int) -> None:
@@ -75,14 +86,14 @@ class RelationshipPostProcessor:
         if predicate_spec is None:
             raise ValueError(f"Unknown predicate: {source_relationship.predicate}")
 
-        if predicate_spec is not None and predicate_spec.symmetric:
+        if predicate_spec.symmetric:
             s_relationship = self.canonicalize_relationship(source_relationship)
 
         subject = s_relationship.root_subject
         predicate = s_relationship.predicate
         object = s_relationship.root_object
 
-        provenance = self.generate_provenance(s_relationship, provenance_count)
+        provenance: Provenance = self.generate_provenance(s_relationship, provenance_count)
 
         key = (
             subject.entity_id,
@@ -104,7 +115,6 @@ class RelationshipPostProcessor:
         )
 
 
-
     def process(self) -> List[Relationship]:
 
         print(f"\nStarting relationship creation...")
@@ -113,5 +123,15 @@ class RelationshipPostProcessor:
 
             self.provenance_counter += 1
         
-        print(f"\nCompleted relationship creation with: {len(self.relationships.values())} relationships")
+        source_count = len(self.source_entity_relationships)
+        relationship_count = len(self.relationships)
+        provenance_count = sum(
+            len(relationship.provenance)
+            for relationship in self.relationships.values()
+        )
+        
+        print(f"\nProcessed {source_count} source-level relationships")
+        print(f"Created {relationship_count} root-level relationships")
+        print(f"Retained {provenance_count} provenance entries")
+
         return list(self.relationships.values())

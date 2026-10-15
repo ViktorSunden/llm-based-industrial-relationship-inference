@@ -29,6 +29,7 @@ from src.evaluation import evaluation
 
 from typing import List
 from rdflib import Graph
+from pathlib import Path
 
 class ExperimentPipeline:
 
@@ -41,62 +42,82 @@ class ExperimentPipeline:
 
     def run(self):
 
+        log_path = Path(self.run_dir) / "terminal.log"
+
+        print(
+            "Starting experiment run...\n"
+            f"Experiment log: {log_path}\n"
+            "\nExperiment configuration:"
+            f"\nChunk size: {self.config.chunk_size}"
+            f"\nChunking strategy: {self.config.chunking_strategy}"
+            f"\nSimilarity matching: {self.config.similarity_matching}"
+            f"\nSimilarity threshold: {self.config.similarity_threshold}"
+            f"\nGround truth path: {self.config.ground_truth_path}"
+            f"\nPredicate set path: {self.config.predicate_set_path}"
+        )
+
+        print(
+            f"Input directory: {self.input_dir}"
+            if self.input_dir
+            else f"Input files: {self.input_files}"
+        )
+
         logger = ExperimentLogger(self.run_dir)
 
+        # load all input files into FileData
         documents: List[FileData] = load_documents(self.input_files, self.input_dir)
 
+        # create registers for all FileData
         registries: List[EntityRegistry] = create_entity_registries(documents)
 
+        # chunk all registers according to chunk size and strategy, returns dict( document_id, chunklist )
         chunks: ChunkDict = create_chunks(registries, documents, self.config.chunking_strategy, self.config.chunk_size)
 
         logger.log_chunks(chunks, registries)
         
         selected_pairs: ChunkPairDict
         removed_pairs: ChunkPairDict
+        # similarity matching for all chunks, uses embedding score. if similarity matching is false returns all unique chunk pair combinations
         selected_pairs, removed_pairs = select_candidate_pairs(chunks, self.config.similarity_threshold, self.config.similarity_matching)
 
         logger.log_chunk_pairs(selected_pairs, removed_pairs)
 
-        
+        # llm inference on the selected chunk pairs, need chunking strategy and defined predicate set, returns dict((doc1_id, doc2_id), responses )
         responses: ResponseDict = llm_handler(selected_pairs, self.config.chunking_strategy, self.predicate_set)
 
         logger.log_responses(responses)
 
         source_relationships: List[SourceLevelRelationship]               
         removed_duplicates: List[ParsedTriple]
+        # parses responses into source level relationships and removes relationship duplicates, returns both as lists
         source_relationships, removed_duplicates = response_to_entities_handler(responses, registries, self.config.chunking_strategy, self.predicate_set)
 
         logger.log_removed_duplicates(removed_duplicates)
         logger.log_source_relationships(source_relationships)
 
+        # relationship creation, collapses relationships to root level and attaches provenance as source relationships
         relationships: List[Relationship] = RelationshipPostProcessor(source_relationships, documents, self.predicate_set).process()
 
         logger.log_relationships(relationships)
 
+        # rdf representation of predicates with symmetry flag
         predicate_graph: Graph = create_predicate_graph(self.predicate_set)
-        
-        predicate_graph.serialize(
-            destination="data/predicate_set/predicateV1.ttl",
-            format="turtle"
-        )
-        
+
+        # loads ground truth rdf graph from path specified in config file
         ground_truth_graph = KnowledgeGraph.graph_from_file(self.config.ground_truth_path, "ground_truth")
 
+        # generates rdf graph of inferred relationships and provenance
         relationship_kg = KnowledgeGraph("inferred_relationship")
         relationship_kg.add_relationships(relationships)
 
         logger.log_inferred_relationship_kg(relationship_kg.graph)
-        
+
+        # creates graph of possible removed relationships from the removed chunk pairs
         removed_pairs_graph: Graph = RemovedRelationshipGraph(removed_pairs, self.config.chunking_strategy).create_graph()
 
         inference_results: InferenceResult
         candidate_filtering_results: CandidateRemovalResult
+        # evaluation of inferred relationships and removed relationships, querying the graphs together
         inference_results, candidate_filtering_results = evaluation(relationship_kg.graph, ground_truth_graph.graph, predicate_graph, removed_pairs_graph)
 
-        print(f"\nTotal GT Relationships: {inference_results.total_ground_truth_relationships}")
-        print(f"\nTP: {inference_results.tp}")
-        print(f"FP: {inference_results.fp}")
-        print(f"FN: {inference_results.fn}")
-
-
-        print(f"\nRemoved relationships: {candidate_filtering_results.removed_relationships}")
+        logger.log_experiment_results(inference_results, candidate_filtering_results)
