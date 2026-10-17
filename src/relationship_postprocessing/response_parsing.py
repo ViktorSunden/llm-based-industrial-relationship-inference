@@ -136,9 +136,9 @@ def collapse_path_to_entity(
 
         if duplicate_relationships:
             print(
-                f"\nFound {len(duplicate_relationships)} original relationships "
-                "belonging to same entity level relationships"
-                f"\nCollapsed duplicates into same entity relationships"
+                f"\nFound {len(duplicate_relationships)} original terminal-path relationships"
+                "that are duplicates of the same entity relationships"
+                f"\nCollapsed duplicates into their respective entity relationships"
             )
 
         return collapsed_relationships, duplicate_relationships

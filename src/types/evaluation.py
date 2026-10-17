@@ -2,11 +2,16 @@
 
 from dataclasses import dataclass
 from rdflib import Graph
+from typing import Any, List, Dict
 
 @dataclass
 class InferenceResult:
 
     evaluation_graph: Graph
+
+    tp_query_result: List[Dict[str, Any]]
+    fn_query_result: List[Dict[str, Any]]
+    fp_query_result: List[Dict[str, Any]]
 
     ground_truth_relationships: int
     inferred_relationships: int

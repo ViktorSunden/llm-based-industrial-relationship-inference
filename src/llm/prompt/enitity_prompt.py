@@ -20,19 +20,18 @@ def format_predicates_for_prompt(predicate_set: PredicateSet) -> str:
 def create_entity_prompt(chunkpair: ChunkPair, predicate_set: PredicateSet) -> str:
 
     prompt = f"""
-        You are given two chunks of structured entities.
+        You are given two chunks of structured entities from different industrial documents.
 
-        Your task:
-        - Identify ONLY relationships between entities represented in Chunk 1 and Chunk 2.
-        - Do NOT infer relationships between entities within the same chunk.
-        - Each subject and object must correspond to an entity explicitly present in either Chunk 1 or Chunk 2.
-        - The subject_id and object_id MUST be copied exactly from the entity IDs provided in the input chunks.
-        - The subject and object must originate from different chunks.
-        - Do NOT invent, shorten, expand, or reconstruct entity IDs.
-        - Do NOT use parent paths or root objects as entities unless they are explicitly represented as entities in the input.
-        - Infer relationships based on the meaning and attributes of the entities.
-        - If no valid relationships can be inferred, return an empty relationships array.
-        - Output only a valid JSON object, with no additional text or explanations.
+        Your task is to infer meaningful relationships between entities in Chunk 1 and Chunk 2.
+
+        Rules:
+        - Infer relationships only across the two chunks, never within a chunk.
+        - Relationships may be inferred in either direction. The subject may come from either chunk, depending on the relationship's meaning.
+        - Do not let chunk order determine relationship direction.
+        - Use ONLY the predefined predicates below. Do not invent or modify predicates.
+        - Subject and object IDs must be copied exactly from entity ids in the input chunks.
+        - If no relationship is sufficiently supported, return an empty relationships array.
+        - Output only valid JSON, with no additional text or explanations.
 
         Each relationship must contain:
         - subject_chunk: integer
@@ -47,7 +46,7 @@ def create_entity_prompt(chunkpair: ChunkPair, predicate_set: PredicateSet) -> s
                 {{
                     "subject_chunk": 1,
                     "subject_id": "entity_id",
-                    "predicate": "same_as",
+                    "predicate": "PREDEFINED_PREDICATE",
                     "object_chunk": 2,
                     "object_id": "entity_id"
                 }}

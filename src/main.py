@@ -24,7 +24,7 @@ def create_run_directory(run_no: int) -> Path:
         "llm_responses",
         "relationships",
         "knowledge_graphs",
-        "evaluation",
+        "evaluation_results",
         "removed_duplicates"
     ]
 

@@ -31,17 +31,19 @@ def format_predicates_for_prompt(predicate_set: PredicateSet) -> str:
 def create_window_prompt(chunkpair: ChunkPair, predicate_set: PredicateSet) -> str:
 
     prompt = f"""
-        You are given two chunks of PATH-VALUE pairs.
+        You are given two chunks of PATH-VALUE pairs from different industrial documents.
 
-        Your task:
-        - Identify ONLY relationships between PATH-VALUE pairs represented in Chunk 1 and Chunk 2.
-        - Do NOT infer relationships within the same chunk.
-        - Each subject and object must correspond to a valid PATH represented in the input.
-        - The subject_id and object_id MUST be exact PATH provided by the input context.
-        - Do NOT invent, shorten, expand, or reconstruct PATH IDs.
-        - Do NOT use a parent path or root object as a PATH unless it is explicitly represented as a valid PATH.
-        - If no valid relationships can be inferred, return an empty relationships array.
-        - Output only a valid JSON object, with no additional text.
+        Your task is to infer meaningful relationships between entities in Chunk 1 and Chunk 2.
+
+        Rules:
+        - Infer relationships only across the two chunks, never within a chunk.
+        - Relationships may be inferred in either direction. The subject may come from either chunk, depending on the relationship's meaning.
+        - Do not let chunk order determine relationship direction.
+        - Use ONLY the predefined predicates below. Do not invent or modify predicates.
+        - Subject and object IDs must be exact PATHs from the input. Do not invent or reconstruct paths.
+        - Use the most specific paths that directly support the relationship.
+        - If no relationship is sufficiently supported, return an empty relationships array.
+        - Output only valid JSON, with no additional text.
 
         Each relationship must contain:
         - subject_chunk: integer
@@ -56,7 +58,7 @@ def create_window_prompt(chunkpair: ChunkPair, predicate_set: PredicateSet) -> s
                 {{
                     "subject_chunk": 1,
                     "subject_id": "PATH",
-                    "predicate": "same_as",
+                    "predicate": "PREDEFINED_PREDICATE",
                     "object_chunk": 2,
                     "object_id": "PATH"
                 }}

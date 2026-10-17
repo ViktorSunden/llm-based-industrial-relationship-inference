@@ -132,6 +132,6 @@ class RelationshipPostProcessor:
         
         print(f"\nProcessed {source_count} source-level relationships")
         print(f"Created {relationship_count} root-level relationships")
-        print(f"Retained {provenance_count} provenance entries")
+        print(f"Created {provenance_count} provenance entries")
 
         return list(self.relationships.values())

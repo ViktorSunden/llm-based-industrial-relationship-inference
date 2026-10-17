@@ -49,7 +49,7 @@ class ExperimentPipeline:
             f"Experiment log: {log_path}\n"
             "\nExperiment configuration:"
             f"\nChunk size: {self.config.chunk_size}"
-            f"\nChunking strategy: {self.config.chunking_strategy}"
+            f"\nChunking strategy: {self.config.chunking_strategy.value}"
             f"\nSimilarity matching: {self.config.similarity_matching}"
             f"\nSimilarity threshold: {self.config.similarity_threshold}"
             f"\nGround truth path: {self.config.ground_truth_path}"
@@ -120,4 +120,4 @@ class ExperimentPipeline:
         # evaluation of inferred relationships and removed relationships, querying the graphs together
         inference_results, candidate_filtering_results = evaluation(relationship_kg.graph, ground_truth_graph.graph, predicate_graph, removed_pairs_graph)
 
-        logger.log_experiment_results(inference_results, candidate_filtering_results)
+        logger.log_experiment_results(inference_results, candidate_filtering_results, self.config)

@@ -22,18 +22,25 @@ def evaluate_inference(graph: Graph) -> InferenceResult:
     fp_rows = list(get_inferrence_matches(graph))
     print("Finished queries!")
 
+    tp_query_result = true_matches_json(tp_fn_rows)
+
+    fn_query_result = false_negatives_json(tp_fn_rows)
+
+    fp_query_result = false_positives_json(fp_rows)
+
     print("\nCalculating results...")
     all_gt = {
         provenance_key(row, "gt")
         for row in tp_fn_rows
     }
     
-
     true_matches = {
         provenance_key(row, "gt")
         for row in tp_fn_rows
         if row.inferredCanonicalSubject is not None
     }
+
+    
 
     all_inferred = {
         provenance_key(row, "inferred")
@@ -58,7 +65,7 @@ def evaluate_inference(graph: Graph) -> InferenceResult:
 
     precision: float = tp / (tp + fp) if tp + fp else 0.0
 
-    recall: float = tp / (tp + fn) if tp + fp else 0.0
+    recall: float = tp / (tp + fn) if tp + fn else 0.0
 
     f1: float = (
         2 * recall * precision / (recall + precision) 
@@ -77,6 +84,9 @@ def evaluate_inference(graph: Graph) -> InferenceResult:
 
     return InferenceResult(
         evaluation_graph=graph,
+        tp_query_result=tp_query_result,
+        fn_query_result=fn_query_result,
+        fp_query_result=fp_query_result,
         ground_truth_relationships=total_gt_relationships,
         inferred_relationships=total_inferred_relationships,
         precision=precision,
@@ -86,3 +96,92 @@ def evaluate_inference(graph: Graph) -> InferenceResult:
         fn=fn,
         fp=fp
     )
+
+
+def true_matches_json(rows):
+    comparisons = []
+
+    for row in rows:
+        if row.inferredCanonicalSubject is None:
+            continue
+
+        comparisons.append({
+            "canonical_relationship": {
+                "subject": str(row.gtCanonicalSubject),
+                "predicate": str(row.gtPredicate),
+                "object": str(row.gtCanonicalObject),
+                "subject_document": str(row.gtCanonicalSubjectDocument),
+                "object_document": str(row.gtCanonicalObjectDocument),
+                "symmetric_predicate": str(row.gtSymmetric),
+            },
+            "ground_truth": {
+                "source_subject": str(row.gtSourceSubject),
+                "source_object": str(row.gtSourceObject),
+                "subject_document": str(row.gtSubjectDocument),
+                "object_document": str(row.gtObjectDocument),
+            },
+            "inferred": {
+                "source_subject": str(row.inferredSourceSubject),
+                "source_object": str(row.inferredSourceObject),
+                "subject_document": str(row.inferredSubjectDocument),
+                "object_document": str(row.inferredObjectDocument),
+            },
+        })
+
+    return comparisons
+
+
+def false_negatives_json(rows):
+    comparisons = []
+
+    for row in rows:
+        if row.inferredCanonicalSubject is not None:
+            continue
+
+        comparisons.append({
+            "canonical_relationship": {
+                "subject": str(row.gtCanonicalSubject),
+                "predicate": str(row.gtPredicate),
+                "object": str(row.gtCanonicalObject),
+                "subject_document": str(row.gtCanonicalSubjectDocument),
+                "object_document": str(row.gtCanonicalObjectDocument),
+                "symmetric_predicate": str(row.gtSymmetric),
+            },
+            "ground_truth": {
+                "source_subject": str(row.gtSourceSubject),
+                "source_object": str(row.gtSourceObject),
+                "subject_document": str(row.gtSubjectDocument),
+                "object_document": str(row.gtObjectDocument),
+            },
+            "inferred": None,
+        })
+
+    return comparisons
+
+
+def false_positives_json(rows):
+    comparisons = []
+
+    for row in rows:
+        if row.gtCanonicalSubject is not None:
+            continue
+
+        comparisons.append({
+            "canonical_relationship": {
+                "subject": str(row.inferredCanonicalSubject),
+                "predicate": str(row.inferredPredicate),
+                "object": str(row.inferredCanonicalObject),
+                "subject_document": str(row.inferredCanonicalSubjectDocument),
+                "object_document": str(row.inferredCanonicalObjectDocument),
+                "symmetric_predicate": str(row.inferredSymmetric)
+            },
+            "ground_truth": None,
+            "inferred": {
+                "source_subject": str(row.inferredSourceSubject),
+                "source_object": str(row.inferredSourceObject),
+                "subject_document": str(row.inferredSubjectDocument),
+                "object_document": str(row.inferredObjectDocument),
+            },
+        })
+
+    return comparisons

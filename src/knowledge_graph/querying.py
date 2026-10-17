@@ -18,8 +18,13 @@ def get_ground_truth_matches(graph: Graph):
             ?inferredCanonicalObjectDocument
             ?gtSourceSubject
             ?gtSourceObject
+            ?gtSubjectDocument
+            ?gtObjectDocument
             ?inferredSourceSubject
             ?inferredSourceObject
+            ?inferredSubjectDocument
+            ?inferredObjectDocument
+            ?gtSymmetric
 
         WHERE {
             # Ground-truth relationship and provenance
@@ -173,10 +178,15 @@ def get_inferrence_matches(graph: Graph):
             ?gtCanonicalObject
             ?gtCanonicalSubjectDocument
             ?gtCanonicalObjectDocument
-            ?inferredSourceSubject
-            ?inferredSourceObject
             ?gtSourceSubject
             ?gtSourceObject
+            ?gtSubjectDocument
+            ?gtObjectDocument
+            ?inferredSourceSubject
+            ?inferredSourceObject
+            ?inferredSubjectDocument
+            ?inferredObjectDocument
+            ?inferredSymmetric
 
         WHERE {
             # Inferred relationship and provenance
