@@ -51,7 +51,7 @@ def get_ground_truth_matches(graph: Graph):
             BIND(
                 IF(
                     ?gtSymmetric &&
-                    STR(?gtSourceObject) < STR(?gtSourceSubject),
+                    STR(?gtObjectDocument) < STR(?gtSubjectDocument),
                     ?gtSourceObject,
                     ?gtSourceSubject
                 )
@@ -61,7 +61,7 @@ def get_ground_truth_matches(graph: Graph):
             BIND(
                 IF(
                     ?gtSymmetric &&
-                    STR(?gtSourceObject) < STR(?gtSourceSubject),
+                    STR(?gtObjectDocument) < STR(?gtSubjectDocument),
                     ?gtSourceSubject,
                     ?gtSourceObject
                 )
@@ -71,7 +71,7 @@ def get_ground_truth_matches(graph: Graph):
             BIND(
                 IF(
                     ?gtSymmetric &&
-                    STR(?gtSourceObject) < STR(?gtSourceSubject),
+                    STR(?gtObjectDocument) < STR(?gtSubjectDocument),
                     ?gtObjectDocument,
                     ?gtSubjectDocument
                 )
@@ -81,7 +81,7 @@ def get_ground_truth_matches(graph: Graph):
             BIND(
                 IF(
                     ?gtSymmetric &&
-                    STR(?gtSourceObject) < STR(?gtSourceSubject),
+                    STR(?gtObjectDocument) < STR(?gtSubjectDocument),
                     ?gtSubjectDocument,
                     ?gtObjectDocument
                 )
@@ -113,7 +113,7 @@ def get_ground_truth_matches(graph: Graph):
                 BIND(
                     IF(
                         ?inferredSymmetric &&
-                        STR(?inferredSourceObject) < STR(?inferredSourceSubject),
+                        STR(?inferredObjectDocument) < STR(?inferredSubjectDocument),
                         ?inferredSourceObject,
                         ?inferredSourceSubject
                     )
@@ -123,7 +123,7 @@ def get_ground_truth_matches(graph: Graph):
                 BIND(
                     IF(
                         ?inferredSymmetric &&
-                        STR(?inferredSourceObject) < STR(?inferredSourceSubject),
+                        STR(?inferredObjectDocument) < STR(?inferredSubjectDocument),
                         ?inferredSourceSubject,
                         ?inferredSourceObject
                     )
@@ -133,7 +133,7 @@ def get_ground_truth_matches(graph: Graph):
                 BIND(
                     IF(
                         ?inferredSymmetric &&
-                        STR(?inferredSourceObject) < STR(?inferredSourceSubject),
+                        STR(?inferredObjectDocument) < STR(?inferredSubjectDocument),
                         ?inferredObjectDocument,
                         ?inferredSubjectDocument
                     )
@@ -143,7 +143,7 @@ def get_ground_truth_matches(graph: Graph):
                 BIND(
                     IF(
                         ?inferredSymmetric &&
-                        STR(?inferredSourceObject) < STR(?inferredSourceSubject),
+                        STR(?inferredObjectDocument) < STR(?inferredSubjectDocument),
                         ?inferredSubjectDocument,
                         ?inferredObjectDocument
                     )
@@ -213,7 +213,7 @@ def get_inferrence_matches(graph: Graph):
             BIND(
                 IF(
                     ?inferredSymmetric &&
-                    STR(?inferredSourceObject) < STR(?inferredSourceSubject),
+                    STR(?inferredObjectDocument) < STR(?inferredSubjectDocument),
                     ?inferredSourceObject,
                     ?inferredSourceSubject
                 )
@@ -223,7 +223,7 @@ def get_inferrence_matches(graph: Graph):
             BIND(
                 IF(
                     ?inferredSymmetric &&
-                    STR(?inferredSourceObject) < STR(?inferredSourceSubject),
+                    STR(?inferredObjectDocument) < STR(?inferredSubjectDocument),
                     ?inferredSourceSubject,
                     ?inferredSourceObject
                 )
@@ -233,7 +233,7 @@ def get_inferrence_matches(graph: Graph):
             BIND(
                 IF(
                     ?inferredSymmetric &&
-                    STR(?inferredSourceObject) < STR(?inferredSourceSubject),
+                    STR(?inferredObjectDocument) < STR(?inferredSubjectDocument),
                     ?inferredObjectDocument,
                     ?inferredSubjectDocument
                 )
@@ -243,7 +243,7 @@ def get_inferrence_matches(graph: Graph):
             BIND(
                 IF(
                     ?inferredSymmetric &&
-                    STR(?inferredSourceObject) < STR(?inferredSourceSubject),
+                    STR(?inferredObjectDocument) < STR(?inferredSubjectDocument),
                     ?inferredSubjectDocument,
                     ?inferredObjectDocument
                 )
@@ -275,7 +275,7 @@ def get_inferrence_matches(graph: Graph):
                 BIND(
                     IF(
                         ?gtSymmetric &&
-                        STR(?gtSourceObject) < STR(?gtSourceSubject),
+                        STR(?gtObjectDocument) < STR(?gtSubjectDocument),
                         ?gtSourceObject,
                         ?gtSourceSubject
                     )
@@ -285,7 +285,7 @@ def get_inferrence_matches(graph: Graph):
                 BIND(
                     IF(
                         ?gtSymmetric &&
-                        STR(?gtSourceObject) < STR(?gtSourceSubject),
+                        STR(?gtObjectDocument) < STR(?gtSubjectDocument),
                         ?gtSourceSubject,
                         ?gtSourceObject
                     )
@@ -295,7 +295,7 @@ def get_inferrence_matches(graph: Graph):
                 BIND(
                     IF(
                         ?gtSymmetric &&
-                        STR(?gtSourceObject) < STR(?gtSourceSubject),
+                        STR(?gtObjectDocument) < STR(?gtSubjectDocument),
                         ?gtObjectDocument,
                         ?gtSubjectDocument
                     )
@@ -305,7 +305,7 @@ def get_inferrence_matches(graph: Graph):
                 BIND(
                     IF(
                         ?gtSymmetric &&
-                        STR(?gtSourceObject) < STR(?gtSourceSubject),
+                        STR(?gtObjectDocument) < STR(?gtSubjectDocument),
                         ?gtSubjectDocument,
                         ?gtObjectDocument
                     )
@@ -329,7 +329,12 @@ def get_removed_relationship_matches(graph: Graph):
     query = """
         PREFIX ex: <urn:thesis:provenance-graph-ai:>
 
-        SELECT DISTINCT ?gtRelationship ?gtSubject ?gtObject
+        SELECT DISTINCT
+            ?gtRelationship
+            ?gtSubject
+            ?gtObject
+            ?gtSourceSubject
+            ?gtSourceObject
         WHERE {
             ?candidate
                 ex:subject ?candidateSubject ;
@@ -341,20 +346,27 @@ def get_removed_relationship_matches(graph: Graph):
             )
 
             ?gtRelationship
-                ex:subject ?gtSubject ;
-                ex:object ?gtObject .
+                ex:has_provenance ?provenance .
 
             FILTER STRSTARTS(
                 STR(?gtRelationship),
                 "urn:thesis:provenance-graph-ai:ground_truth_relationship/"
             )
 
+            ?provenance
+                ex:source_subject_entity ?gtSourceSubject ;
+                ex:source_object_entity ?gtSourceObject .
+
+            ?gtRelationship
+                ex:subject ?gtSubject ;
+                ex:object ?gtObject .
+
             FILTER (
-                (?candidateSubject = ?gtSubject &&
-                 ?candidateObject = ?gtObject)
+                (?candidateSubject = ?gtSourceSubject &&
+                 ?candidateObject = ?gtSourceObject)
                 ||
-                (?candidateSubject = ?gtObject &&
-                 ?candidateObject = ?gtSubject)
+                (?candidateSubject = ?gtSourceObject &&
+                 ?candidateObject = ?gtSourceSubject)
             )
         }
     """

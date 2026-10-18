@@ -16,5 +16,6 @@ class ExperimentConfig:
     chunk_size: int | None
     similarity_matching: bool
     similarity_threshold: float
+    embedding_model: str | None
     ground_truth_path: Path
     predicate_set_path: Path

@@ -52,6 +52,7 @@ class ExperimentPipeline:
             f"\nChunking strategy: {self.config.chunking_strategy.value}"
             f"\nSimilarity matching: {self.config.similarity_matching}"
             f"\nSimilarity threshold: {self.config.similarity_threshold}"
+            f"\nEmbedding model: {self.config.embedding_model}"
             f"\nGround truth path: {self.config.ground_truth_path}"
             f"\nPredicate set path: {self.config.predicate_set_path}"
         )
@@ -78,16 +79,16 @@ class ExperimentPipeline:
         selected_pairs: ChunkPairDict
         removed_pairs: ChunkPairDict
         # similarity matching for all chunks, uses embedding score. if similarity matching is false returns all unique chunk pair combinations
-        selected_pairs, removed_pairs = select_candidate_pairs(chunks, self.config.similarity_threshold, self.config.similarity_matching)
+        selected_pairs, removed_pairs = select_candidate_pairs(chunks, self.config.similarity_threshold, self.config.embedding_model, self.config.similarity_matching)
 
         logger.log_chunk_pairs(selected_pairs, removed_pairs)
-
+        """
         # llm inference on the selected chunk pairs, need chunking strategy and defined predicate set, returns dict((doc1_id, doc2_id), responses )
         responses: ResponseDict = llm_handler(selected_pairs, self.config.chunking_strategy, self.predicate_set)
 
         logger.log_responses(responses)
 
-        source_relationships: List[SourceLevelRelationship]               
+        source_relationships: List[SourceLevelRelationship]           
         removed_duplicates: List[ParsedTriple]
         # parses responses into source level relationships and removes relationship duplicates, returns both as lists
         source_relationships, removed_duplicates = response_to_entities_handler(responses, registries, self.config.chunking_strategy, self.predicate_set)
@@ -99,7 +100,8 @@ class ExperimentPipeline:
         relationships: List[Relationship] = RelationshipPostProcessor(source_relationships, documents, self.predicate_set).process()
 
         logger.log_relationships(relationships)
-
+        """
+        relationships: List[Relationship] = []
         # rdf representation of predicates with symmetry flag
         predicate_graph: Graph = create_predicate_graph(self.predicate_set)
 

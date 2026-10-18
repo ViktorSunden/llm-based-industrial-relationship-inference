@@ -29,4 +29,6 @@ class CandidateRemovalResult:
 
     evaluation_graph: Graph
 
+    removed_relationships_query_result: List[Dict[str, Any]]
+
     removed_relationships: int

@@ -17,6 +17,8 @@ def format_chunk(chunk: Chunk):
 
 # ----------------------------------------------------------
 # Class for similarity matching using text embedding using SentenceTransformers
+#
+# Default embedding model sentence-transformers/all-MiniLM-L6-v2
 # ----------------------------------------------------------
 class SimilarityMatcher:
 
@@ -24,7 +26,7 @@ class SimilarityMatcher:
         self, 
         model_name: str = "sentence-transformers/all-MiniLM-L6-v2",
     ):
-            
+        self.model_name = model_name
         self.model = SentenceTransformer(model_name)
 
     def embed_chunks(self, chunks: List[Chunk]) -> List[List[float]]:
@@ -66,6 +68,7 @@ class SimilarityMatcher:
         removed_pairs: List[ChunkPair] = []
         total_pairs = 0
 
+        print(f"\nUsing embedding model: {self.model_name}")
         print(f"\nStarting similarity matching between: {doc1_id} <-> {doc2_id}")
 
         for i, chunk1 in enumerate(chunks1):
@@ -78,11 +81,11 @@ class SimilarityMatcher:
                 )
                 if similarity >= threshold:
                     similar_pairs.append(
-                        ChunkPair(left=chunk1, right=chunk2)
+                        ChunkPair(left=chunk1, right=chunk2, similarity_score=similarity)
                     )
                 else:
                     removed_pairs.append(
-                        ChunkPair(left=chunk1, right=chunk2)
+                        ChunkPair(left=chunk1, right=chunk2, similarity_score=similarity)
                     )
                 total_pairs += 1
 

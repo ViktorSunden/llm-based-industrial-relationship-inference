@@ -16,5 +16,6 @@ ChunkDict = Dict[str, List[Chunk]]
 class ChunkPair:
     left: Chunk
     right: Chunk
+    similarity_score: float = None
 
 ChunkPairDict = Dict[Tuple[str, str], List[ChunkPair]]

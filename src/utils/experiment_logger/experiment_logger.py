@@ -108,6 +108,7 @@ class ExperimentLogger:
                 f"{doc1_id}<->{doc2_id}": [
                     {
                         "chunk_pair_id": f"{pair.left.id}_{pair.right.id}",
+                        "similarity_score:": f"{pair.similarity_score}",
                         "left_chunk": pair.left.id,
                         "right_chunk": pair.right.id,
                     }
@@ -273,6 +274,7 @@ class ExperimentLogger:
                 "chunk_size": experiment_config.chunk_size,
                 "similarity_matching": experiment_config.similarity_matching,
                 "similarity_threshold": experiment_config.similarity_threshold,
+                "embedding_model": experiment_config.embedding_model,
                 "predicate_set_path": str(experiment_config.predicate_set_path),
                 "ground_truth_path": str(experiment_config.ground_truth_path)
             },
@@ -315,6 +317,12 @@ class ExperimentLogger:
             inference_result.fp_query_result
         )
         print(f"\nStored fp_query_result at: {self.run_dir}/evaluation_results/fp_query_result.json")
+
+        self.save_json_file(
+            "evaluation_results/removed_relationships_query_result.json",
+            candidate_removal_result.removed_relationships_query_result
+        )
+        print(f"\nStored fp_query_result at: {self.run_dir}/evaluation_results/removed_relationships_query_result.json")
 
         # Save the inference evaluation graph.
         inference_result.evaluation_graph.serialize(

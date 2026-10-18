@@ -17,13 +17,17 @@ from itertools import combinations
 def select_candidate_pairs(
         chunks: ChunkDict, 
         similarity_threshold: float, 
-        similarity_matching: bool = True
+        embedding_model: str | None,
+        similarity_matching: bool = True,
         ) -> Tuple[ChunkPairDict, ChunkPairDict]:
 
     selected_pairs: ChunkPairDict = {}
     removed_pairs: ChunkPairDict = {}
 
-    matcher = SimilarityMatcher()
+    if embedding_model is None:
+        matcher = SimilarityMatcher()
+    else:
+        matcher = SimilarityMatcher(model_name=embedding_model)
 
     document_ids = chunks.keys()
 

@@ -8,6 +8,8 @@ def load_experiment_config(config) -> ExperimentConfig:
 
     chunking_strategy = data["chunking_strategy"]
 
+    embedding_model = data["embedding_model"]
+
     if chunking_strategy == "full":
         chunking_strategy = ChunkingMethod.FULL
 
@@ -22,6 +24,10 @@ def load_experiment_config(config) -> ExperimentConfig:
               f"Unsupported chunking_strategy: {chunking_strategy} in config file"
          )
 
+    #set default
+    if embedding_model is None:
+          embedding_model = "sentence-transformers/all-mpnet-base-v2"
+    
     
 
     return(ExperimentConfig(
@@ -29,6 +35,7 @@ def load_experiment_config(config) -> ExperimentConfig:
         data["chunk_size"],
         data["similarity_matching"],
         data["similarity_threshold"],
+        embedding_model,
         Path(data["ground_truth_path"]),
         Path(data["predicate_set_path"])
     ))
