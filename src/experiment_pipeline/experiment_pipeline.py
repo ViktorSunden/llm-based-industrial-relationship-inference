@@ -81,6 +81,11 @@ class ExperimentPipeline:
         # similarity matching for all chunks, uses embedding score. if similarity matching is false returns all unique chunk pair combinations
         selected_pairs, removed_pairs = select_candidate_pairs(chunks, self.config.similarity_threshold, self.config.embedding_model, self.config.similarity_matching)
 
+        selected_pairs_int = sum(len(pairs) for pairs in selected_pairs.values())
+        removed_pairs_int = sum(len(pairs) for pairs in removed_pairs.values())
+
+        total_pairs_int = selected_pairs_int + removed_pairs_int
+
         logger.log_chunk_pairs(selected_pairs, removed_pairs)
         """
         # llm inference on the selected chunk pairs, need chunking strategy and defined predicate set, returns dict((doc1_id, doc2_id), responses )
@@ -120,6 +125,11 @@ class ExperimentPipeline:
         inference_results: InferenceResult
         candidate_filtering_results: CandidateRemovalResult
         # evaluation of inferred relationships and removed relationships, querying the graphs together
-        inference_results, candidate_filtering_results = evaluation(relationship_kg.graph, ground_truth_graph.graph, predicate_graph, removed_pairs_graph)
+        inference_results, candidate_filtering_results = evaluation(relationship_kg.graph, 
+                                                                    ground_truth_graph.graph, 
+                                                                    predicate_graph, 
+                                                                    removed_pairs_graph,
+                                                                    total_pairs_int,
+                                                                    removed_pairs_int)
 
         logger.log_experiment_results(inference_results, candidate_filtering_results, self.config)

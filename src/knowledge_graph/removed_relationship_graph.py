@@ -5,6 +5,34 @@ from src.types.chunking import ChunkPairDict, Chunk
 from src.knowledge_graph.vocabulary import EX, SUBJECT, OBJECT
 from src.types.experiment_config import ChunkingMethod
 
+# ----------------------------------------------------------
+# Represents candidate relationships removed during chunk-pair
+# filtering as an RDF graph.
+#
+# The class processes removed ChunkPair objects and identifies
+# the entities contained in each chunk. For entity-based
+# chunking, entity IDs are obtained directly from the chunk.
+# For other chunking strategies, entity IDs are derived from
+# the paths in the chunk's flat item list.
+#
+# For each removed chunk pair, the class generates candidate
+# entity pairs by taking the Cartesian product of the entity
+# IDs from the left and right chunks. Each candidate is
+# represented as an RDF resource with explicit SUBJECT and
+# OBJECT properties.
+#
+# Entity pairs are ordered deterministically using their
+# document IDs and entity IDs. This ensures that the same
+# candidate pair receives the same URI regardless of its
+# original ordering, preventing duplicate representations of
+# the same subject-object pair.
+#
+# The class supports serialization of the resulting RDF graph
+# to Turtle format. This graph can be combined with the 
+# ground truth relationship graph and queried to evaluate
+# which relationships may have been removed during candidate
+# filtering
+# ----------------------------------------------------------
 class RemovedRelationshipGraph:
 
     def __init__(self, removed_pairs: ChunkPairDict, chunking_strategy: ChunkingMethod):

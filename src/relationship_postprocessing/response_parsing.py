@@ -46,11 +46,13 @@ def parse_response_to_triples(response: Response) -> List[ParsedTriple] | None:
             object_chunk = response.chunk1_id
 
         else:
-            raise ValueError(
-                f"Invalid chunk id for response between: "
-                f"{response.chunk1_id} and {response.chunk2_id}: "
-                f"{item!r}"
+            print(
+                f"\nInvalid chunk id for response between: "
+                f"\n{response.chunk1_id} and {response.chunk2_id}: "
+                f"\n{item!r}"
+                f"\nSkipping triple response"
             )
+            continue
 
         triple = ParsedTriple(
             subject_document_id=subject_document,

@@ -2,6 +2,11 @@
 
 from rdflib import Namespace
 
+
+# ----------------------------------------------------------
+# Vocabulary definitions used during RDF graph construction
+# ----------------------------------------------------------
+
 EX = Namespace("urn:thesis:provenance-graph-ai:")
 
 HAS_PROVENANCE = EX.has_provenance

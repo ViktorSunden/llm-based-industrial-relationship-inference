@@ -291,6 +291,8 @@ class ExperimentLogger:
             "candidate_filtering": {
                 # Replace these fields with the actual fields in CandidateRemovalResult.
                 "ground_truth_relationships_removed": candidate_removal_result.removed_relationships,
+                "removed_candidate_chunk_pairs": candidate_removal_result.removed_pairs,
+                "total_candidate_chunk_pairs": candidate_removal_result.total_pairs
             },
         }
 
@@ -322,7 +324,7 @@ class ExperimentLogger:
             "evaluation_results/removed_relationships_query_result.json",
             candidate_removal_result.removed_relationships_query_result
         )
-        print(f"\nStored fp_query_result at: {self.run_dir}/evaluation_results/removed_relationships_query_result.json")
+        print(f"\nStored removed_relationships_query_result at: {self.run_dir}/evaluation_results/removed_relationships_query_result.json")
 
         # Save the inference evaluation graph.
         inference_result.evaluation_graph.serialize(

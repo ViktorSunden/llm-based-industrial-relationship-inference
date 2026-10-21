@@ -31,4 +31,8 @@ class CandidateRemovalResult:
 
     removed_relationships_query_result: List[Dict[str, Any]]
 
+    removed_pairs: int
+
+    total_pairs: int
+
     removed_relationships: int

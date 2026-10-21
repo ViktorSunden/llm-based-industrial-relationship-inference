@@ -13,5 +13,6 @@ __all__ = [
     'load_json_file',
     'load_xml_file',
     'load_experiment_config',
-    'generate_entity_registries'
+    'generate_entity_registries',
+    'create_data_registry_dir'
 ]

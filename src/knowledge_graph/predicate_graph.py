@@ -8,7 +8,18 @@ from src.knowledge_graph.vocabulary import (
     PREDICATE_DEFINITION,
 )
 
-
+# ----------------------------------------------------------
+# Creates an RDF graph representing the predicate definitions
+# used by the relationship processing pipeline.
+#
+# Each predicate is represented as a resource and assigned the
+# PREDICATE_DEFINITION type. Its symmetry property is stored
+# as an RDF boolean literal.
+#
+# The predicate graph is combined with the ground-truth and
+# inferred-relationship graphs to support symmetry handling
+# in SPARQL queries.
+# ----------------------------------------------------------
 def create_predicate_graph(predicate_set: PredicateSet) -> Graph:
     graph = Graph()
     graph.bind("ex", EX)

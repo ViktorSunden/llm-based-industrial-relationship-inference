@@ -12,6 +12,8 @@ def evaluation(
         ground_truth_kg: Graph, 
         predicate_graph: Graph, 
         removed_relationships_graph: Graph,
+        total_pairs: int,
+        removed_pairs: int
     ) -> Tuple[InferenceResult, CandidateRemovalResult]:
 
     print("\nStarting evaluation process...")
@@ -22,7 +24,7 @@ def evaluation(
 
     candidate_evaluation_graph: Graph = removed_relationships_graph + ground_truth_kg
 
-    candidate_removal_results: CandidateRemovalResult = evaluate_candidate_filtering(candidate_evaluation_graph)
+    candidate_removal_results: CandidateRemovalResult = evaluate_candidate_filtering(candidate_evaluation_graph, total_pairs, removed_pairs)
 
     print("\nFinished evaluation!")
 

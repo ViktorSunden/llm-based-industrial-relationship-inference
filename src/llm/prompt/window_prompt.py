@@ -36,7 +36,12 @@ def create_window_prompt(chunkpair: ChunkPair, predicate_set: PredicateSet) -> s
         Your task is to infer meaningful relationships between entities in Chunk 1 and Chunk 2.
 
         Rules:
-        - Infer relationships only across the two chunks, never within a chunk.
+        - Infer relationships only across the two provided chunks
+        - Never infer relationships within the same chunk
+        - If subject_chunk is 1, object_chunk must be 2.
+        - If subject_chunk is 2, object_chunk must be 1.
+        - Chunk numbers refer to the provided chunks, not JSON array indices,
+        submodel indices, entity paths, or entity IDs.
         - Relationships may be inferred in either direction. The subject may come from either chunk, depending on the relationship's meaning.
         - Do not let chunk order determine relationship direction.
         - Use ONLY the predefined predicates below. Do not invent or modify predicates.
@@ -44,6 +49,8 @@ def create_window_prompt(chunkpair: ChunkPair, predicate_set: PredicateSet) -> s
         - Use the most specific paths that directly support the relationship.
         - If no relationship is sufficiently supported, return an empty relationships array.
         - Output only valid JSON, with no additional text.
+        - Infer relationships only when supported by explicit references, assignments, or descriptive evidence.
+        - Matching properties alone do not establish a relationship.
 
         Each relationship must contain:
         - subject_chunk: integer

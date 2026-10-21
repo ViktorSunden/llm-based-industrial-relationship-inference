@@ -7,11 +7,23 @@ from src.types.predicates import PredicateSet
 from typing import List, Dict, Tuple
 
 # ----------------------------------------------------------
-# Main class for resolving SourceLevelRelationship into root level
-# Relationships with original source level entities, documents and chunk ids
-# attached as provenance
+# Post-processes source-level relationships into canonical root-level relationships.
 #
-# A
+# The processor resolves each SourceLevelRelationship using its root entities
+# and predicate specification. Symmetric relationships are canonicalized into
+# a deterministic order based on document ID and entity ID, allowing equivalent source
+# relationships to be grouped under a single root-level Relationship.
+#
+# Each source-level relationship generates a Provenance record that preserves
+# the original source entities, document IDs, and chunk IDs. When multiple
+# source-level relationships resolve to the same root-level relationship,
+# their provenance records are accumulated under that Relationship.
+#
+# The processor returns the resulting root-level relationships, each with its
+# associated provenance records.
+#
+# The class requires the defined predicate set, list of used filedata objects
+# and a list of SourceLevelRelationship
 # ----------------------------------------------------------
 class RelationshipPostProcessor:
 
@@ -29,7 +41,9 @@ class RelationshipPostProcessor:
 
         self.provenance_counter = 0
 
-
+    # ----------------------------------------------------------
+    # Function for generating a Provenance instance for one SourceLevelRelationship
+    # ----------------------------------------------------------
     def generate_provenance(self, source_relationship: SourceLevelRelationship, provenance_id: int) -> Provenance:
 
         provenance: Provenance = Provenance(
@@ -52,6 +66,9 @@ class RelationshipPostProcessor:
     # providing a deterministic canonical representation of the relationship
     # Since the documents are compared first, the canonicalization is based on
     # document order
+    #
+    # This is done to create only one root-level relationship while retaining
+    # the original source of truth / relationship direction
     # ----------------------------------------------------------
     def canonicalize_relationship(self, source_relationship: SourceLevelRelationship) -> SourceLevelRelationship:
 
@@ -77,6 +94,23 @@ class RelationshipPostProcessor:
         # else same
         return source_relationship
 
+    # ----------------------------------------------------------
+    # Function that converts SourceLevelRelationships into Relationships
+    # and Provenance objects
+    #
+    # First checks if the predicate used in the relationship is symmetric
+    # If true: canonicalize_relationship, canonicalizes the root relationship
+    # by document_id
+    # Else: continue
+    #
+    # Then, Provenance is generated using generate_provenance
+    #
+    # Then, creates a unique root relationship key using root_entity_ids, document_ids and predicate
+    # from respective SourceLevelRelationship
+    # Using a dict: 
+    # If key/root relationship exists: just add new provenance to existing root Relationship
+    # Else: Create new Relationship and add provenance record
+    # ----------------------------------------------------------
     def handle_relationship(self, source_relationship: SourceLevelRelationship, provenance_count: int) -> None:
 
         s_relationship = source_relationship
@@ -114,7 +148,11 @@ class RelationshipPostProcessor:
             provenance=[provenance]
         )
 
-
+    # ----------------------------------------------------------
+    # Main processing function that turns all sourcelevelrelationships
+    # into Relationships and Provenance using handle_relationship
+    # Uses a provenance counter to assign provenance_ids incrementally
+    # ----------------------------------------------------------
     def process(self) -> List[Relationship]:
 
         print(f"\nStarting relationship creation...")

@@ -21,8 +21,6 @@ def create_entity_registries(files: List[FileData]) -> List[EntityRegistry]:
     for file in files:
         registry = create_entity_registry(file)
         print(f"\nCreated entity registry for document: {registry.document_id}")
-        save_registry_json(registry)
-        print(f"Saved registry to: data/registries/{registry.get_document_name()}_{registry.get_document_type()}_entity_registry.json")
         registries.append(registry)
 
     return registries

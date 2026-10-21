@@ -22,7 +22,7 @@ def removed_relationships_json(rows):
     return comparisons
 
 
-def evaluate_candidate_filtering(graph: Graph) -> CandidateRemovalResult:
+def evaluate_candidate_filtering(graph: Graph, total_pairs: int, removed_pairs: int) -> CandidateRemovalResult:
     print("\nStarting evaluation of removed relationships...")
     print("Running evaluation graph queries...")
     rows = list(get_removed_relationship_matches(graph))
@@ -32,11 +32,13 @@ def evaluate_candidate_filtering(graph: Graph) -> CandidateRemovalResult:
 
     print("\nCalculating results...")
     removed_relationships = {
-        row.gtRelationship
+        (row.gtSourceSubject,
+        row.gtSourceObject)
         for row in rows
     }
     print(
         "\nFinished evaluation of removed relationships:"
+        f"\nRemoved Chunk Pairs: {removed_pairs} / {total_pairs}"
         f"\nRemoved Ground Truth Relationships During Candidate Filtering: {len(removed_relationships)}"
     )
 
@@ -44,5 +46,7 @@ def evaluate_candidate_filtering(graph: Graph) -> CandidateRemovalResult:
         evaluation_graph=graph,
         removed_relationships_query_result=removed_relationships_query,
         removed_relationships=len(removed_relationships),
+        total_pairs=total_pairs,
+        removed_pairs=removed_pairs
     )
 
