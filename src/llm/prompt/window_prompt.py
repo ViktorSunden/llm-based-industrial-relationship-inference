@@ -45,8 +45,7 @@ def create_window_prompt(chunkpair: ChunkPair, predicate_set: PredicateSet) -> s
         - Relationships may be inferred in either direction. The subject may come from either chunk, depending on the relationship's meaning.
         - Do not let chunk order determine relationship direction.
         - Use ONLY the predefined predicates below. Do not invent or modify predicates.
-        - Subject and object IDs must be exact PATHs from the input. Do not invent or reconstruct paths.
-        - Use the most specific paths that directly support the relationship.
+        - Subject and object IDs must exactly match a full PATH in their respective chunks; never use values, partial paths, or invented paths.
         - If no relationship is sufficiently supported, return an empty relationships array.
         - Output only valid JSON, with no additional text.
         - Infer relationships only when supported by explicit references, assignments, or descriptive evidence.

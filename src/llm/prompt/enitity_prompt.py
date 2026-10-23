@@ -41,10 +41,10 @@ def create_entity_prompt(chunkpair: ChunkPair, predicate_set: PredicateSet) -> s
         - Matching properties alone do not establish a relationship.
 
         Each relationship must contain:
-        - subject_chunk: integer (1 or 2)
+        - subject_chunk: integer
         - subject_id: string
         - predicate: string
-        - object_chunk: integer (1 or 2)
+        - object_chunk: integer
         - object_id: string
 
         Expected JSON structure:

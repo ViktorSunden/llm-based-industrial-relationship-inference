@@ -31,6 +31,9 @@ from typing import List
 from rdflib import Graph
 from pathlib import Path
 
+from src.llm.prompt import create_entity_prompt, create_window_prompt
+from src.types.experiment_config import ChunkingMethod
+
 class ExperimentPipeline:
 
     def __init__(self, config: ExperimentConfig, predicate_set: PredicateSet, run_dir, input_dir = None, input_files = None):
@@ -87,7 +90,8 @@ class ExperimentPipeline:
         total_pairs_int = selected_pairs_int + removed_pairs_int
 
         logger.log_chunk_pairs(selected_pairs, removed_pairs)
-        """
+
+        
         # llm inference on the selected chunk pairs, need chunking strategy and defined predicate set, returns dict((doc1_id, doc2_id), responses )
         responses: ResponseDict = llm_handler(selected_pairs, self.config.chunking_strategy, self.predicate_set)
 
@@ -105,14 +109,13 @@ class ExperimentPipeline:
         relationships: List[Relationship] = RelationshipPostProcessor(source_relationships, documents, self.predicate_set).process()
 
         logger.log_relationships(relationships)
-        """
-        relationships: List[Relationship] = []
+        
         # rdf representation of predicates with symmetry flag
         predicate_graph: Graph = create_predicate_graph(self.predicate_set)
 
         # loads ground truth rdf graph from path specified in config file
         ground_truth_graph = KnowledgeGraph.graph_from_file(self.config.ground_truth_path, "ground_truth")
-
+        
         # generates rdf graph of inferred relationships and provenance
         relationship_kg = KnowledgeGraph("inferred_relationship")
         relationship_kg.add_relationships(relationships)

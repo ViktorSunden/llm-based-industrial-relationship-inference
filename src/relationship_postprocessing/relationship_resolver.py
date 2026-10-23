@@ -6,7 +6,7 @@ from src.types.postprocessing import SourceLevelRelationship, ParsedTriple
 from src.types.predicates import PredicateSet
 from src.relationship_postprocessing.response_parsing import parse_response_to_triples, collapse_path_to_entity
 
-from typing import List, Tuple
+from typing import List, Tuple, Optional
 
 # ----------------------------------------------------------
 # Response-to-Entity Handler
@@ -79,6 +79,9 @@ def response_to_entities_handler(
         for triple in parsed_triples:
             relationship: SourceLevelRelationship = triple_to_entity(triple, registry_doc1, registry_doc2, predicate_set)
 
+            if relationship is None:
+                continue
+
             source_level_relationships.append(relationship)
 
     print(f"\nCompleted response parsing with: {len(source_level_relationships)} source level relationships")
@@ -114,87 +117,77 @@ def response_to_entities_handler(
 # object, their root entities, the predicate, and the originating chunk IDs.
 # ----------------------------------------------------------
 def triple_to_entity(
-        triple: ParsedTriple, 
-        registry_doc1: EntityRegistry, 
-        registry_doc2: EntityRegistry,
-        predicate_set: PredicateSet
-        ) -> SourceLevelRelationship:
+    triple: ParsedTriple,
+    registry_doc1: EntityRegistry,
+    registry_doc2: EntityRegistry,
+    predicate_set: PredicateSet,
+) -> Optional[SourceLevelRelationship]:
 
     doc1_id = registry_doc1.get_document_id()
     doc2_id = registry_doc2.get_document_id()
 
-    if triple.subject_document_id not in (doc1_id, doc2_id):
-        raise ValueError(
-            f"Subject document ID '{triple.subject_document_id}' "
-            f"does not match either document in the pair: {doc1_id}, {doc2_id}"
+    # Validate document assignments
+    if (
+        triple.subject_document_id not in (doc1_id, doc2_id)
+        or triple.object_document_id not in (doc1_id, doc2_id)
+        or triple.subject_document_id == triple.object_document_id
+    ):
+        print(
+            f"\nRejected invalid document assignment: "
+            f"\nSubject document: {triple.subject_document_id}"
+            f"\nObject document: {triple.object_document_id}"
+            f"\nSkipping inferred triple..."
         )
+        return None
 
-    if triple.object_document_id not in (doc1_id, doc2_id):
-        raise ValueError(
-            f"Object document ID '{triple.object_document_id}' "
-            f"does not match either document in the pair: {doc1_id}, {doc2_id}"
-        )
-
-    if triple.subject_document_id == triple.object_document_id:
-        raise ValueError(
-            f"Expected a cross-document relationship, but both entities "
-            f"belong to document '{triple.subject_document_id}'"
-        )
-
+    # Validate predicate
     if triple.predicate not in predicate_set:
-            raise ValueError(
-                f"Predicate not found: {triple.predicate} "
-                f"in predicates {list(predicate_set)}"
-            )
+        print(f"\nRejected invalid predicate: {triple.predicate}")
+        print(f"Skipping inferred triple...")
+        return None
 
-    #resolve entity order
-    if triple.subject_document_id == doc1_id:
-        subject_registry = registry_doc1
-    else:
-        subject_registry = registry_doc2
+    # Resolve registries
+    subject_registry = (
+        registry_doc1
+        if triple.subject_document_id == doc1_id
+        else registry_doc2
+    )
+    object_registry = (
+        registry_doc1
+        if triple.object_document_id == doc1_id
+        else registry_doc2
+    )
 
-    subject_chunk = triple.subject_chunk_id
-
-    if triple.object_document_id == doc1_id:
-        object_registry = registry_doc1
-    else:
-        object_registry = registry_doc2
-
-    object_chunk = triple.object_chunk_id
-
-    #resolve entities
+    # Resolve entities
     subject = subject_registry.get_entity_by_id(triple.subject_id)
     object = object_registry.get_entity_by_id(triple.object_id)
 
-
-    if subject is None:
-        raise ValueError(
-            f"Subject entity not found: {triple.subject_id} in registry {subject_registry.get_document_id()}"
+    if subject is None or object is None:
+        print(
+            f"\nRejected unresolved triple: "
+            f"\nsubject={triple.subject_id!r} "
+            f"\n(found={subject is not None}), "
+            f"\nobject={triple.object_id!r} "
+            f"\n(found={object is not None})"
         )
+        print("Skipping inferred triple...")
+        return None
 
-    if object is None:
-        raise ValueError(
-            f"Object entity not found: {triple.object_id} in registry {object_registry.get_document_id()}"
-        )
-
+    # Retrieve root entity from registry from subject/object entiities
     root_subject = subject_registry.get_entity_by_id(
         subject.root_entity_id
     )
-
     root_object = object_registry.get_entity_by_id(
         object.root_entity_id
     )
 
-    if root_subject is None:
+    if root_subject is None or root_object is None:
         raise ValueError(
-            f"Root subject entity not found: {subject.root_entity_id} in registry {subject_registry.get_document_id()}"
+            f"Registry error: missing root entity "
+            f"for subject_entity: {subject.entity_id} or object_entity: {object.entity_id}"
+            f"\n(root_subject found={root_subject is not None}), "
+            f"\n(root_object found={root_object is not None})"
         )
-
-    if root_object is None:
-        raise ValueError(
-            f"Root object entity not found: {object.root_entity_id} in registry {object_registry.get_document_id()}"
-        )
-
 
     return SourceLevelRelationship(
         subject=subject,
@@ -202,6 +195,6 @@ def triple_to_entity(
         predicate=triple.predicate,
         object=object,
         root_object=root_object,
-        subject_chunk_id=subject_chunk,
-        object_chunk_id=object_chunk,
+        subject_chunk_id=triple.subject_chunk_id,
+        object_chunk_id=triple.object_chunk_id,
     )

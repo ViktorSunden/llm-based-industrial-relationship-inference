@@ -1,7 +1,7 @@
 
 from src.types.postprocessing import ParsedTriple
 from src.types.llm import Response
-from typing import List, Dict, Tuple
+from typing import List, Dict, Tuple, Optional
 from collections import defaultdict
 import json
 
@@ -97,10 +97,12 @@ def collapse_path_to_entity(
 
         for triple in parsed_triples:
             if "." not in triple.subject_id or "." not in triple.object_id:
-                raise ValueError(
-                    "Expected flattened terminal-value paths containing a dot: "
-                    f"{triple.subject_id}, {triple.object_id}"
-                )
+                print(
+                    "\nExpected flattened terminal-value paths containing a dot: "
+                    f"\nsubject: {triple.subject_id}, object: {triple.object_id}"
+                    "\nSkipping triple as invalid response..."
+                    )
+                continue
 
             subject_id = triple.subject_id.rsplit(".", 1)[0]
             object_id = triple.object_id.rsplit(".", 1)[0]
