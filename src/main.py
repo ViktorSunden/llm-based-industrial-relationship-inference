@@ -25,7 +25,7 @@ def create_run_directory(run_no: int) -> Path:
         "relationships",
         "knowledge_graphs",
         "evaluation_results",
-        "removed_duplicates"
+        "removed_triples"
     ]
 
     for directory in subdirectories:

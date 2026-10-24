@@ -9,7 +9,7 @@ from src.types.predicates import PredicateSet
 def format_chunk(chunk: Chunk):
     content = chunk.content
     return "\n".join(
-        f"{path} : {value}"
+        f"PATH: {path}, VALUE: {value}"
         for path, value in content
     )
 
@@ -31,7 +31,7 @@ def format_predicates_for_prompt(predicate_set: PredicateSet) -> str:
 def create_window_prompt(chunkpair: ChunkPair, predicate_set: PredicateSet) -> str:
 
     prompt = f"""
-        You are given two chunks of PATH-VALUE pairs from different industrial documents.
+        You are given two chunks of PATH, VALUE pairs from different industrial documents.
 
         Your task is to infer meaningful relationships between entities in Chunk 1 and Chunk 2.
 
@@ -45,7 +45,7 @@ def create_window_prompt(chunkpair: ChunkPair, predicate_set: PredicateSet) -> s
         - Relationships may be inferred in either direction. The subject may come from either chunk, depending on the relationship's meaning.
         - Do not let chunk order determine relationship direction.
         - Use ONLY the predefined predicates below. Do not invent or modify predicates.
-        - Subject and object IDs must exactly match a full PATH in their respective chunks; never use values, partial paths, or invented paths.
+        - Subject and object IDs must EXACTLY match a PATH in their respective chunks.
         - If no relationship is sufficiently supported, return an empty relationships array.
         - Output only valid JSON, with no additional text.
         - Infer relationships only when supported by explicit references, assignments, or descriptive evidence.

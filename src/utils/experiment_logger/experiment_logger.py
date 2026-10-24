@@ -179,13 +179,42 @@ class ExperimentLogger:
 
         print(
             f"Saving {len(serializable_duplicates)} removed duplicates to "
-            f"{self.run_dir}/removed_duplicates/removed_duplicates.json"
+            f"{self.run_dir}/removed_triples/removed_duplicates.json"
         )
 
         self.save_json_file(
-            "removed_duplicates/removed_duplicates.json",
+            "removed_triples/removed_duplicates.json",
             serializable_duplicates,
         )
+
+    def log_removed_invalid_triples(
+            self,
+            removed_invalid_triples: List[ParsedTriple],
+        ) -> None:
+            print("\nSerializing removed duplicate relationships...")
+    
+            serializable_duplicates: list[dict[str, Any]] = [
+                {
+                    "subject_document_id": triple.subject_document_id,
+                    "subject_id": triple.subject_id,
+                    "predicate": triple.predicate,
+                    "object_document_id": triple.object_document_id,
+                    "object_id": triple.object_id,
+                    "subject_chunk_id": triple.subject_chunk_id,
+                    "object_chunk_id": triple.object_chunk_id,
+                }
+                for triple in removed_invalid_triples
+            ]
+    
+            print(
+                f"Saving {len(serializable_duplicates)} removed duplicates to "
+                f"{self.run_dir}/removed_triples/removed_invalid.json"
+            )
+    
+            self.save_json_file(
+                "removed_triples/removed_invalid.json",
+                serializable_duplicates,
+            )
 
     def log_source_relationships(
         self,
@@ -281,6 +310,7 @@ class ExperimentLogger:
             "inference": {
                 "ground_truth_relationships": inference_result.ground_truth_relationships,
                 "inferred_relationships": inference_result.inferred_relationships,
+                "removed_invalid_triples": inference_result.removed_invalid_triples,
                 "tp": inference_result.tp,
                 "fp": inference_result.fp,
                 "fn": inference_result.fn,

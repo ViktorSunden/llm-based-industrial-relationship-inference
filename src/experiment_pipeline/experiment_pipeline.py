@@ -99,11 +99,15 @@ class ExperimentPipeline:
 
         source_relationships: List[SourceLevelRelationship]           
         removed_duplicates: List[ParsedTriple]
+        removed_invalid_triples: List[ParsedTriple]
         # parses responses into source level relationships and removes relationship duplicates, returns both as lists
-        source_relationships, removed_duplicates = response_to_entities_handler(responses, registries, self.config.chunking_strategy, self.predicate_set)
+        source_relationships, removed_duplicates, removed_invalid_triples = response_to_entities_handler(responses, registries, self.config.chunking_strategy, self.predicate_set)
+
+        removed_invalid_triples_int = len(removed_invalid_triples)
 
         logger.log_removed_duplicates(removed_duplicates)
         logger.log_source_relationships(source_relationships)
+
 
         # relationship creation, collapses relationships to root level and attaches provenance as source relationships
         relationships: List[Relationship] = RelationshipPostProcessor(source_relationships, documents, self.predicate_set).process()
@@ -133,6 +137,7 @@ class ExperimentPipeline:
                                                                     predicate_graph, 
                                                                     removed_pairs_graph,
                                                                     total_pairs_int,
-                                                                    removed_pairs_int)
+                                                                    removed_pairs_int,
+                                                                    removed_invalid_triples_int)
 
         logger.log_experiment_results(inference_results, candidate_filtering_results, self.config)

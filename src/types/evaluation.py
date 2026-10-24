@@ -15,6 +15,7 @@ class InferenceResult:
 
     ground_truth_relationships: int
     inferred_relationships: int
+    removed_invalid_triples: int
 
     precision: float
     recall: float

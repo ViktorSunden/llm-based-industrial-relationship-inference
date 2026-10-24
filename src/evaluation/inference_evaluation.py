@@ -13,7 +13,7 @@ def provenance_key(row, prefix: str) -> tuple:
     )
 
 
-def evaluate_inference(graph: Graph) -> InferenceResult:
+def evaluate_inference(graph: Graph, removed_invalid_triples: int) -> InferenceResult:
 
     print("\nStarting evaluation of inferred relationships...")
     print("\nRunning evaluation graph queries...")
@@ -89,6 +89,7 @@ def evaluate_inference(graph: Graph) -> InferenceResult:
         fp_query_result=fp_query_result,
         ground_truth_relationships=total_gt_relationships,
         inferred_relationships=total_inferred_relationships,
+        removed_invalid_triples=removed_invalid_triples,
         precision=precision,
         recall=recall,
         f1_score=f1,

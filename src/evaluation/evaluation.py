@@ -13,14 +13,15 @@ def evaluation(
         predicate_graph: Graph, 
         removed_relationships_graph: Graph,
         total_pairs: int,
-        removed_pairs: int
+        removed_pairs: int,
+        removed_invalid_triples: int
     ) -> Tuple[InferenceResult, CandidateRemovalResult]:
 
     print("\nStarting evaluation process...")
 
     inference_evaluation_graph: Graph = relationship_kg + ground_truth_kg + predicate_graph
 
-    inference_results: InferenceResult = evaluate_inference(inference_evaluation_graph)
+    inference_results: InferenceResult = evaluate_inference(inference_evaluation_graph, removed_invalid_triples)
 
     candidate_evaluation_graph: Graph = removed_relationships_graph + ground_truth_kg
 

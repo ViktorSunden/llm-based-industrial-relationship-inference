@@ -40,7 +40,7 @@ def response_to_entities_handler(
         registries: List[EntityRegistry],
         chunking_strategy: ChunkingMethod,
         predicate_set: PredicateSet
-        ) -> Tuple[List[SourceLevelRelationship], List[ParsedTriple]]:
+        ) -> Tuple[List[SourceLevelRelationship], List[ParsedTriple], List[ParsedTriple]]:
 
     registries_by_id = {
         registry.get_document_id(): registry
@@ -52,6 +52,8 @@ def response_to_entities_handler(
     print(f"\nStarting parsing LLM responses and resolving entities...")
 
     deduplicated_relationships: List[ParsedTriple] = []
+
+    invalid_triples: List[ParsedTriple] = []
 
     for (doc1_id, doc2_id), document_responses in responses.items():
         
@@ -77,16 +79,21 @@ def response_to_entities_handler(
             deduplicated_relationships.extend(removed_duplicates)
 
         for triple in parsed_triples:
-            relationship: SourceLevelRelationship = triple_to_entity(triple, registry_doc1, registry_doc2, predicate_set)
+            relationship: SourceLevelRelationship
+            removed_triples: ParsedTriple
+            relationship, removed_triples = triple_to_entity(triple, registry_doc1, registry_doc2, predicate_set)
 
-            if relationship is None:
-                continue
+            if removed_triples is not None:
+                invalid_triples.append(removed_triples)
 
-            source_level_relationships.append(relationship)
+            if relationship is not None:
+                source_level_relationships.append(relationship)
+
+            
 
     print(f"\nCompleted response parsing with: {len(source_level_relationships)} source level relationships")
 
-    return source_level_relationships, deduplicated_relationships
+    return source_level_relationships, deduplicated_relationships, invalid_triples
 
 
 
@@ -121,7 +128,7 @@ def triple_to_entity(
     registry_doc1: EntityRegistry,
     registry_doc2: EntityRegistry,
     predicate_set: PredicateSet,
-) -> Optional[SourceLevelRelationship]:
+) -> Tuple[Optional[SourceLevelRelationship], Optional[ParsedTriple]]:
 
     doc1_id = registry_doc1.get_document_id()
     doc2_id = registry_doc2.get_document_id()
@@ -138,13 +145,13 @@ def triple_to_entity(
             f"\nObject document: {triple.object_document_id}"
             f"\nSkipping inferred triple..."
         )
-        return None
+        return None, None
 
     # Validate predicate
     if triple.predicate not in predicate_set:
         print(f"\nRejected invalid predicate: {triple.predicate}")
         print(f"Skipping inferred triple...")
-        return None
+        return None, None
 
     # Resolve registries
     subject_registry = (
@@ -171,7 +178,7 @@ def triple_to_entity(
             f"\n(found={object is not None})"
         )
         print("Skipping inferred triple...")
-        return None
+        return None, triple
 
     # Retrieve root entity from registry from subject/object entiities
     root_subject = subject_registry.get_entity_by_id(
@@ -197,4 +204,4 @@ def triple_to_entity(
         root_object=root_object,
         subject_chunk_id=triple.subject_chunk_id,
         object_chunk_id=triple.object_chunk_id,
-    )
+    ), None
