@@ -3,6 +3,19 @@ from src.types.evaluation import CandidateRemovalResult
 from src.knowledge_graph.querying import get_removed_relationship_matches
 from rdflib import Graph
 
+# ----------------------------------------------------------
+# Candidate Filtering Evaluation
+#
+# Evaluates the candidate filtering stage by identifying
+# ground-truth relationships associated with candidate pairs
+# that were removed during filtering.
+#
+# Uses knowledge graph queries to determine how many
+# ground-truth relationships were affected by candidate
+# filtering and summarizes the evaluation results.
+# ----------------------------------------------------------
+
+
 def removed_relationships_json(rows):
 
     comparisons = []

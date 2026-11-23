@@ -14,6 +14,19 @@ from contextlib import redirect_stdout, redirect_stderr
 from pathlib import Path
 import argparse
 
+# ----------------------------------------------------------
+# Main Entry Point
+#
+# Provides the command-line interface for the experiment pipeline, allowing users to run experiments, generate entity registries, or create ground-truth knowledge graphs.
+#
+# Supported operations:
+# - Run relationship inference experiments
+# - Generate entity registries from source documents
+# - Generate ground-truth knowledge graphs
+#
+# Experiment runs are assigned separate output directories,
+# with terminal output recorded in a log file.
+# ----------------------------------------------------------
 
 def create_run_directory(run_no: int) -> Path:
     run_dir = Path("results") / f"run_{run_no:03d}"

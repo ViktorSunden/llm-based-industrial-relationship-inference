@@ -13,6 +13,20 @@ def provenance_key(row, prefix: str) -> tuple:
     )
 
 
+# ----------------------------------------------------------
+# Inference Evaluation
+#
+# Evaluates inferred relationships against the ground-truth
+# relationships stored in the evaluation knowledge graph.
+#
+# Calculates true positives, false positives and false
+# negatives, and derives precision, recall and F1-score.
+#
+# Also generates structured representations of matching,
+# missing and incorrectly inferred relationships for
+# further analysis and experiment logging.
+# ----------------------------------------------------------
+
 def evaluate_inference(graph: Graph, removed_invalid_triples: int) -> InferenceResult:
 
     print("\nStarting evaluation of inferred relationships...")
@@ -99,6 +113,7 @@ def evaluate_inference(graph: Graph, removed_invalid_triples: int) -> InferenceR
     )
 
 
+# counts true positives
 def true_matches_json(rows):
     comparisons = []
 
@@ -131,7 +146,7 @@ def true_matches_json(rows):
 
     return comparisons
 
-
+# counts false negatives
 def false_negatives_json(rows):
     comparisons = []
 
@@ -159,7 +174,7 @@ def false_negatives_json(rows):
 
     return comparisons
 
-
+# counts false positives
 def false_positives_json(rows):
     comparisons = []
 

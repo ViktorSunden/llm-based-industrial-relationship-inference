@@ -31,6 +31,24 @@ from typing import List
 from rdflib import Graph
 from pathlib import Path
 
+# ----------------------------------------------------------
+# Experiment Pipeline
+#
+# Coordinates and executes the complete relationship
+# inference pipeline, from input document loading to
+# knowledge graph construction and evaluation.
+#
+# The pipeline handles:
+# - Document loading and entity registration
+# - Chunking and candidate pair selection
+# - LLM-based relationship inference
+# - Relationship parsing, post-processing and validation
+# - Knowledge graph construction
+# - Evaluation of inferred relationships and candidate filtering
+#
+# Also logs the experiment results using the ExperimentLogger for reproducibility and analysis.
+# ----------------------------------------------------------
+
 class ExperimentPipeline:
 
     def __init__(self, config: ExperimentConfig, predicate_set: PredicateSet, run_dir, input_dir = None, input_files = None):

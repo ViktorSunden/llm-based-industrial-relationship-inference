@@ -7,6 +7,9 @@ from src.types.evaluation import InferenceResult, CandidateRemovalResult
 
 from typing import Tuple
 
+# ------------------------------------------------------------
+# Main evaluation function that evaluates the inference and candidate filtering results
+# ------------------------------------------------------------
 def evaluation(
         relationship_kg: Graph, 
         ground_truth_kg: Graph, 
