@@ -8,6 +8,17 @@ from src.utils import load_predicate_set
 from src.utils.json_parser import load_json_file
 from typing import List, Dict
 
+
+# ----------------------------------------------------------
+# Ground Truth Generator
+#
+# Loads ground-truth relationships from a JSON file and
+# resolves their entity references using the provided entity
+# registries.
+#
+# Validates predicates against the configured predicate set and
+# constructs Relationship objects with associated provenance.
+# ----------------------------------------------------------
 class GroundTruthGenerator:
 
     def __init__(

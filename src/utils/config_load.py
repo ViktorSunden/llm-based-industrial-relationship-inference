@@ -2,6 +2,10 @@ from src.types.experiment_config import ExperimentConfig, ChunkingMethod
 from src.utils.json_parser import load_json_file
 from pathlib import Path
 
+# ----------------------------------------------------------
+# Function to load experiment configuration from a JSON file
+# ----------------------------------------------------------
+
 def load_experiment_config(config) -> ExperimentConfig:
 
     data = load_json_file(config)
@@ -10,14 +14,17 @@ def load_experiment_config(config) -> ExperimentConfig:
 
     embedding_model = data["embedding_model"]
 
-    if chunking_strategy == "full":
-        chunking_strategy = ChunkingMethod.FULL
+    if chunking_strategy == "fullwindow":
+        chunking_strategy = ChunkingMethod.FULLWINDOW
 
     elif chunking_strategy == "window":
             chunking_strategy = ChunkingMethod.WINDOW
 
     elif chunking_strategy == "entity":
             chunking_strategy = ChunkingMethod.ENTITY
+
+    elif chunking_strategy == "fullrootentity":
+            chunking_strategy = ChunkingMethod.FULLROOTENTITY
 
     else:
          raise ValueError(

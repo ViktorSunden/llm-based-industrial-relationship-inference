@@ -6,12 +6,19 @@ from src.preprocessing.parser import load_documents
 from src.entity_registration import create_entity_registries, save_registry_json
 from src.types.entity import EntityRegistry
 
+# ----------------------------------------------------------
+# Function to create the data and registry directory
+# ----------------------------------------------------------
 def create_data_registry_dir():
 
     registry_path = Path("data/registries")
 
     registry_path.mkdir(parents=True, exist_ok=True)
 
+
+# ----------------------------------------------------------
+# Function to generate entity registries from input files or directory
+# ----------------------------------------------------------
 def generate_entity_registries(
     input_dir: str | None = None,
     input_files: List[str] | None = None,

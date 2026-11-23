@@ -13,6 +13,16 @@ from src.types.relationship import Relationship
 from src.types.evaluation import InferenceResult, CandidateRemovalResult
 from src.types.experiment_config import ExperimentConfig
 
+# ----------------------------------------------------------
+# Experiment Logger
+#
+# Handles the serialization and storage of experiment data,
+# including chunks, candidate pairs, LLM responses, inferred
+# relationships, knowledge graphs and evaluation results.
+#
+# Organizes output files into subdirectories within the
+# experiment results directory.
+# ----------------------------------------------------------
 class ExperimentLogger:
 
     def __init__(self, run_dir: Path = Path("results")):

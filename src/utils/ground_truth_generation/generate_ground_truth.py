@@ -6,7 +6,9 @@ from src.entity_registration import extract_registry_json
 from src.types.entity import EntityRegistry
 from src.knowledge_graph import KnowledgeGraph
 
-
+# ----------------------------------------------------------
+# Function to load entity registries from input files or directory
+# ----------------------------------------------------------
 def load_registries(
     input_dir: str | None = None,
     input_files: List[str] | None = None,
@@ -60,7 +62,16 @@ def load_registries(
 
     return registries
 
-
+# ----------------------------------------------------------
+# Generate Ground Truth Knowledge Graph
+#
+# Generates ground-truth relationships from a JSON file and
+# converts them into a knowledge graph using entity registries
+# and a predicate set from a JSON file.
+#
+# The resulting knowledge graph is serialized as a TTL file
+# in the same directory as the input ground truth JSON file.
+# ----------------------------------------------------------
 def generate_ground_truth(
     file_path: str,
     predicate_path: str,

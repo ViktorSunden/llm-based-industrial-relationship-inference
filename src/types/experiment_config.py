@@ -6,9 +6,11 @@ from pathlib import Path
 from enum import Enum
 
 class ChunkingMethod(Enum):
-    FULL = "full"
+    FULLWINDOW = "fullwindow"
     WINDOW = "window"
     ENTITY = "entity"
+    FULLROOTENTITY = "fullrootentity"
+
 
 @dataclass
 class ExperimentConfig:

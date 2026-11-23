@@ -1,7 +1,7 @@
-import sys
-from pathlib import Path
 
-
+# ----------------------------------------------------------
+# Tee Class for Terminal and Log File Output
+# ----------------------------------------------------------
 class Tee:
     """Write output to both the terminal and a log file."""
 

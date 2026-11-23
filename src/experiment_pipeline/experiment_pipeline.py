@@ -6,7 +6,7 @@ from src.types.experiment_config import ExperimentConfig
 from src.types.chunking import ChunkDict, ChunkPairDict
 from src.types.llm import ResponseDict
 from src.types.postprocessing import SourceLevelRelationship, ParsedTriple
-from src.types.relationship import Relationship, GraphType
+from src.types.relationship import Relationship
 from src.types.predicates import PredicateSet
 from src.types.evaluation import InferenceResult, CandidateRemovalResult
 
@@ -30,9 +30,6 @@ from src.evaluation import evaluation
 from typing import List
 from rdflib import Graph
 from pathlib import Path
-
-from src.llm.prompt import create_entity_prompt, create_window_prompt
-from src.types.experiment_config import ChunkingMethod
 
 class ExperimentPipeline:
 

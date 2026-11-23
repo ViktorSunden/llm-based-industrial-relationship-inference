@@ -1,6 +1,20 @@
 
+# ----------------------------------------------------------
+# Knowledge Graph/RDF Graph Queries
+#
+# Contains SPARQL queries used to retrieve and match
+# ground-truth, inferred and removed relationships from
+# the knowledge graph during evaluation.
+#
+# Relationship matching accounts for symmetric predicates
+# by canonicalizing subject and object entities.
+# ----------------------------------------------------------
+
 from rdflib import Graph
 
+# ----------------------------------------------------------
+# Retrieves ground-truth relationships and their matching inferred relationships.
+# ----------------------------------------------------------
 def get_ground_truth_matches(graph: Graph):
     query = """
         PREFIX ex: <urn:thesis:provenance-graph-ai:>
@@ -163,6 +177,10 @@ def get_ground_truth_matches(graph: Graph):
     """
     return graph.query(query)
 
+
+# ----------------------------------------------------------
+# Retrieves inferred relationships and their matching ground-truth relationships.
+# ----------------------------------------------------------
 def get_inferrence_matches(graph: Graph):
     query = """
         PREFIX ex: <urn:thesis:provenance-graph-ai:>
@@ -325,6 +343,9 @@ def get_inferrence_matches(graph: Graph):
     """
     return graph.query(query)
 
+# ----------------------------------------------------------
+# Retrieves possible removed candidate relationships and their matching ground-truth relationships.
+# ----------------------------------------------------------
 def get_removed_relationship_matches(graph: Graph):
     query = """
         PREFIX ex: <urn:thesis:provenance-graph-ai:>

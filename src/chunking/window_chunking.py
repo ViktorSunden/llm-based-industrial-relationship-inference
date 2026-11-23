@@ -18,7 +18,10 @@ from typing import List
 # the no_chunks argument and setting it to True
 # This constructs one chunk of all the path value pairs in a filedata object
 # ----------------------------------------------------------
-def windowChunking(input: FileData, chunk_size = 10, no_chunks: bool = False) -> List[Chunk]:
+def windowChunking(input: FileData, chunk_size = 10, full_window: bool = False) -> List[Chunk]:
+
+    if not full_window and chunk_size <= 0:
+        raise ValueError("chunk_size must be greater than 0")
 
     chunks: List[Chunk] = []
 
@@ -26,7 +29,13 @@ def windowChunking(input: FileData, chunk_size = 10, no_chunks: bool = False) ->
 
     normalized_input: FlatItemList = input.get_normalized_data()
 
-    if no_chunks:
+    if not normalized_input:
+        print(f"\nNo data to chunk for document: {doc_id}")
+        return chunks
+
+    # If full_window is True, all path value pairs belonging to the same document
+    # are placed in a single chunk, regardless of chunk_size.
+    if full_window:
 
         print(f"\nStarting full-document chunking: {doc_id}")
         chunk = Chunk(id=doc_id + ":0", document_id=doc_id, content=normalized_input)
@@ -49,6 +58,6 @@ def windowChunking(input: FileData, chunk_size = 10, no_chunks: bool = False) ->
         chunks.append(Chunk(f"{doc_id}:{chunk_id}", document_id=doc_id, content=chunk))
         chunk_id += 1 
 
-    print(f"\nCompleted window chunking: {doc_id} with {chunk_id + 1} chunks")
+    print(f"\nCompleted window chunking: {doc_id} with {chunk_id} chunks")
 
     return chunks

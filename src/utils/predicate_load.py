@@ -4,6 +4,9 @@ from pathlib import Path
 from src.types.predicates import PredicateSet, PredicateSpec
 
 
+#----------------------------------------------------------
+# Function to load a predicate set from a JSON file
+#----------------------------------------------------------
 def load_predicate_set(path: str | Path) -> PredicateSet:
     with open(path, "r", encoding="utf-8") as file:
         data = json.load(file)
