@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EquipmentInformation>
+    <Equipment>
+        <ID>MGN-201</ID>
+        <Name>Medical Oxygen Distribution Manifold</Name>
+        <Description>
+            Distributes medical oxygen from the central supply unit
+            to the hospital's clinical gas network.
+        </Description>
+        <EquipmentClass>MedicalGasDistributionManifold</EquipmentClass>
+        <EquipmentLevel>Unit</EquipmentLevel>
+        <Location>CentralUtilityRoom</Location>
+        <Status>Operational</Status>
+        <Properties>
+            <Property>
+                <ID>DistributedMedium</ID>
+                <Value>Medical oxygen</Value>
+            </Property>
+            <Property>
+                <ID>InletConnection</ID>
+                <Value>DN25 medical gas pipeline</Value>
+            </Property>
+            <Property>
+                <ID>OutletConnection</ID>
+                <Value>DN25 medical gas pipeline</Value>
+            </Property>
+            <Property>
+                <ID>NominalPressure</ID>
+                <Value>4.5</Value>
+                <UnitOfMeasure>bar</UnitOfMeasure>
+            </Property>
+            <Property>
+                <ID>ServedNetwork</ID>
+                <Value>ClinicalOxygenNetwork</Value>
+            </Property>
+        </Properties>
+        <ProcessAssignments>
+            <ProcessAssignment>
+                <ProcessSegmentID>OxygenDistribution</ProcessSegmentID>
+                <FromEquipment>OSU-101</FromEquipment>
+                <ToEquipment>W-305</ToEquipment>
+                <Medium>Medical oxygen</Medium>
+            </ProcessAssignment>
+        </ProcessAssignments>
+    </Equipment>
+</EquipmentInformation>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OperationsRequest>
+    <ID>OR-OXY-001</ID>
+    <Description>
+        Inspection request for the medical oxygen distribution system
+    </Description>
+    <OperationsType>Maintenance</OperationsType>
+    <OperationsRequestProperty>
+        <ID>SystemID</ID>
+        <Value>ClinicalOxygenNetwork</Value>
+    </OperationsRequestProperty>
+    <OperationsRequestProperty>
+        <ID>RequestType</ID>
+        <Value>PreventiveInspection</Value>
+    </OperationsRequestProperty>
+    <OperationsRequestProperty>
+        <ID>RequestStatus</ID>
+        <Value>Draft</Value>
+    </OperationsRequestProperty>
+    <EquipmentRequirement>
+        <EquipmentID>OSU-101</EquipmentID>
+        <RequirementType>SupplyUnitInspection</RequirementType>
+    </EquipmentRequirement>
+    <EquipmentRequirement>
+        <EquipmentID>MGN-201</EquipmentID>
+        <RequirementType>ManifoldInspection</RequirementType>
+    </EquipmentRequirement>
+    <EquipmentRequirement>
+        <EquipmentID>W-305</EquipmentID>
+        <RequirementType>NetworkStatusVerification</RequirementType>
+    </EquipmentRequirement>
+    <EquipmentRequirement>
+        <EquipmentID>PT-201</EquipmentID>
+        <RequirementType>InstrumentationInspection</RequirementType>
+    </EquipmentRequirement>
+</OperationsRequest>

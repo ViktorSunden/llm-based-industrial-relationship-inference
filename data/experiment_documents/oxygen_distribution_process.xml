@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ProcessDefinition>
+    <ProcessID>OxygenDistribution</ProcessID>
+    <ProcessName>Medical Oxygen Distribution Process</ProcessName>
+    <Description>
+        Distributes medical oxygen from the central supply unit
+        through the distribution manifold to the clinical oxygen network.
+    </Description>
+    <ProcessStatus>Active</ProcessStatus>
+
+    <ProcessStages>
+        <ProcessStage>
+            <StageID>OxygenSupply</StageID>
+            <Name>Medical Oxygen Supply</Name>
+            <Sequence>1</Sequence>
+            <Description>
+                Provides medical oxygen to the distribution system.
+            </Description>
+            <InvolvedEquipment>
+                <EquipmentID>OSU-101</EquipmentID>
+                <Function>Provide oxygen supply</Function>
+            </InvolvedEquipment>
+        </ProcessStage>
+
+        <ProcessStage>
+            <StageID>OxygenDistribution</StageID>
+            <Name>Oxygen Distribution</Name>
+            <Sequence>2</Sequence>
+            <Description>
+                Receives oxygen from the supply unit and distributes
+                it toward the clinical oxygen network.
+            </Description>
+            <InvolvedEquipment>
+                <EquipmentID>MGN-201</EquipmentID>
+                <Function>Distribute medical oxygen</Function>
+            </InvolvedEquipment>
+        </ProcessStage>
+
+        <ProcessStage>
+            <StageID>ClinicalNetworkDelivery</StageID>
+            <Name>Clinical Network Delivery</Name>
+            <Sequence>3</Sequence>
+            <Description>
+                Receives and distributes medical oxygen to clinical areas.
+            </Description>
+            <InvolvedEquipment>
+                <EquipmentID>W-305</EquipmentID>
+                <Function>Distribute oxygen to clinical areas</Function>
+            </InvolvedEquipment>
+        </ProcessStage>
+    </ProcessStages>
+
+    <StageTransitions>
+        <Transition>
+            <FromStage>OxygenSupply</FromStage>
+            <ToStage>OxygenDistribution</ToStage>
+            <Medium>Medical oxygen</Medium>
+        </Transition>
+        <Transition>
+            <FromStage>OxygenDistribution</FromStage>
+            <ToStage>ClinicalNetworkDelivery</ToStage>
+            <Medium>Medical oxygen</Medium>
+        </Transition>
+    </StageTransitions>
+</ProcessDefinition>

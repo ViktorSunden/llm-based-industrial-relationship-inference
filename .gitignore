@@ -221,3 +221,9 @@ __marimo__/
 #project specific
 data/*
 results/*
+
+#experiment data
+!data/experiment_documents/
+!data/experiment_configs/
+!data/experiment_ground_truth/
+!data/experiment_predicate_set/

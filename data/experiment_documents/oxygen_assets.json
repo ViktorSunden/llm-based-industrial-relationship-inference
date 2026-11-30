@@ -1,0 +1,208 @@
+{
+  "assetAdministrationShells": [
+    {
+      "assetAdministrationShell": {
+        "idShort": "OxygenPressureTransmitter",
+        "id": "https://example.org/aas/PT-201",
+        "assetInformation": {
+          "assetKind": "Instance",
+          "globalAssetId": "urn:example:asset:PT-201"
+        },
+        "submodels": [
+          {
+            "idShort": "Identification",
+            "elements": [
+              {
+                "idShort": "EquipmentID",
+                "value": "PT-201"
+              },
+              {
+                "idShort": "EquipmentType",
+                "value": "PressureTransmitter"
+              },
+              {
+                "idShort": "Manufacturer",
+                "value": "Example Instruments"
+              }
+            ]
+          },
+          {
+            "idShort": "TechnicalData",
+            "elements": [
+              {
+                "idShort": "MeasuredMedium",
+                "value": "Medical oxygen"
+              },
+              {
+                "idShort": "MeasurementVariable",
+                "value": "Pressure"
+              },
+              {
+                "idShort": "MeasurementUnit",
+                "value": "bar"
+              },
+              {
+                "idShort": "MeasurementRange",
+                "value": "Not specified"
+              }
+            ]
+          },
+          {
+            "idShort": "InstallationData",
+            "elements": [
+              {
+                "idShort": "Location",
+                "value": "CentralUtilityRoom"
+              },
+              {
+                "idShort": "ConnectedEquipment",
+                "value": "MGN-201"
+              },
+              {
+                "idShort": "Status",
+                "value": "Proposed"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "assetAdministrationShell": {
+        "idShort": "OxygenSupplyUnit",
+        "id": "https://example.org/aas/oxygen-supply-unit",
+        "assetInformation": {
+          "assetKind": "Instance",
+          "globalAssetId": "urn:example:asset:OSU-101"
+        },
+        "submodels": [
+          {
+            "idShort": "Identification",
+            "elements": [
+              {
+                "idShort": "EquipmentType",
+                "value": "MedicalOxygenSupplyUnit"
+              },
+              {
+                "idShort": "Manufacturer",
+                "value": "Example Medical Systems"
+              },
+              {
+                "idShort": "SerialNumber",
+                "value": "OSU101-2025-004"
+              }
+            ]
+          },
+          {
+            "idShort": "TechnicalData",
+            "elements": [
+              {
+                "idShort": "SupplyMedium",
+                "value": "Medical oxygen"
+              },
+              {
+                "idShort": "NominalOutletPressure",
+                "value": "4.5",
+                "unit": "bar"
+              },
+              {
+                "idShort": "OutletConnection",
+                "value": "DN25 medical gas pipeline"
+              },
+              {
+                "idShort": "NominalCapacity",
+                "value": "60",
+                "unit": "Nm3/h"
+              },
+              {
+                "idShort": "Status",
+                "value": "Operational"
+              }
+            ]
+          },
+          {
+            "idShort": "InstallationData",
+            "elements": [
+              {
+                "idShort": "Location",
+                "value": "CentralUtilityRoom"
+              },
+              {
+                "idShort": "ServedSystem",
+                "value": "MedicalGasDistribution"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "assetAdministrationShell": {
+        "idShort": "WestWingOxygenNetwork",
+        "id": "https://example.org/aas/west-wing-oxygen-network",
+        "assetInformation": {
+          "assetKind": "Instance",
+          "globalAssetId": "urn:example:asset:W-305"
+        },
+        "submodels": [
+          {
+            "idShort": "Identification",
+            "elements": [
+              {
+                "idShort": "EquipmentType",
+                "value": "ClinicalGasDistributionNetwork"
+              },
+              {
+                "idShort": "NetworkID",
+                "value": "W-305"
+              }
+            ]
+          },
+          {
+            "idShort": "TechnicalData",
+            "elements": [
+              {
+                "idShort": "SupplyMedium",
+                "value": "Medical oxygen"
+              },
+              {
+                "idShort": "InletConnection",
+                "value": "DN25 medical gas pipeline"
+              },
+              {
+                "idShort": "OperatingPressure",
+                "value": "4.5",
+                "unit": "bar"
+              },
+              {
+                "idShort": "Coverage",
+                "value": "West Wing clinical areas"
+              }
+            ]
+          },
+          {
+            "idShort": "ServiceInformation",
+            "elements": [
+              {
+                "idShort": "SupportedService",
+                "value": "Respiratory care"
+              },
+              {
+                "idShort": "Location",
+                "value": "WestWing"
+              },
+              {
+                "idShort": "ConnectedTo",
+                "value": "MGN-201"
+              },
+              {
+                "idShort": "Status",
+                "value": "Available"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

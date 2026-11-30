@@ -1,0 +1,211 @@
+{
+    "ground_truth_relationships": [
+        {
+            "subject_entity": "assetAdministrationShells[1].assetAdministrationShell",
+            "predicate": "supplies",
+            "object_entity": "EquipmentInformation.Equipment",
+            "subject_document": "oxygen_assets.json",
+            "object_document": "oxygen_distribution_manifold.xml",
+            "provenance": [
+                {
+                    "subject_source_entity": "assetAdministrationShells[1].assetAdministrationShell.assetInformation",
+                    "object_source_entity": "EquipmentInformation.Equipment.ProcessAssignments.ProcessAssignment"
+                }
+            ]
+        },
+        {
+            "subject_entity": "EquipmentInformation.Equipment",
+            "predicate": "supplies",
+            "object_entity": "assetAdministrationShells[2].assetAdministrationShell",
+            "subject_document": "oxygen_distribution_manifold.xml",
+            "object_document": "oxygen_assets.json",
+            "provenance": [
+                {
+                    "subject_source_entity": "EquipmentInformation.Equipment.ProcessAssignments.ProcessAssignment",
+                    "object_source_entity": "assetAdministrationShells[2].assetAdministrationShell.assetInformation"
+                }
+            ]
+        },
+        {
+            "subject_entity": "EquipmentInformation.Equipment",
+            "predicate": "connected_to",
+            "object_entity": "assetAdministrationShells[2].assetAdministrationShell",
+            "subject_document": "oxygen_distribution_manifold.xml",
+            "object_document": "oxygen_assets.json",
+            "provenance": [
+                {
+                    "subject_source_entity": "EquipmentInformation.Equipment",
+                    "object_source_entity": "assetAdministrationShells[2].assetAdministrationShell.submodels[2].elements[2]"
+                }
+            ]
+        },
+        {
+            "subject_entity": "EquipmentInformation.Equipment",
+            "predicate": "connected_to",
+            "object_entity": "assetAdministrationShells[0].assetAdministrationShell",
+            "subject_document": "oxygen_distribution_manifold.xml",
+            "object_document": "oxygen_assets.json",
+            "provenance": [
+                {
+                    "subject_source_entity": "EquipmentInformation.Equipment",
+                    "object_source_entity": "assetAdministrationShells[0].assetAdministrationShell.submodels[2].elements[1]"
+                }
+            ]
+        },
+        {
+            "subject_entity": "assetAdministrationShells[0].assetAdministrationShell",
+            "predicate": "located_in",
+            "object_entity": "HospitalLocationInformation.Hospital",
+            "subject_document": "oxygen_assets.json",
+            "object_document": "hospital_locations.xml",
+            "provenance": [
+                {
+                    "subject_source_entity": "assetAdministrationShells[0].assetAdministrationShell.submodels[2].elements[0]",
+                    "object_source_entity": "HospitalLocationInformation.Hospital.Facilities.Location"
+                }
+            ]
+        },
+        {
+            "subject_entity": "assetAdministrationShells[1].assetAdministrationShell",
+            "predicate": "located_in",
+            "object_entity": "HospitalLocationInformation.Hospital",
+            "subject_document": "oxygen_assets.json",
+            "object_document": "hospital_locations.xml",
+            "provenance": [
+                {
+                    "subject_source_entity": "assetAdministrationShells[1].assetAdministrationShell.submodels[2].elements[0]",
+                    "object_source_entity": "HospitalLocationInformation.Hospital.Facilities.Location"
+                }
+            ]
+        },
+        {
+            "subject_entity": "assetAdministrationShells[2].assetAdministrationShell",
+            "predicate": "located_in",
+            "object_entity": "HospitalLocationInformation.Hospital",
+            "subject_document": "oxygen_assets.json",
+            "object_document": "hospital_locations.xml",
+            "provenance": [
+                {
+                    "subject_source_entity": "assetAdministrationShells[2].assetAdministrationShell.submodels[2].elements[1]",
+                    "object_source_entity": "HospitalLocationInformation.Hospital.Wings.Wing[0]"
+                }
+            ]
+        },
+        {
+            "subject_entity": "EquipmentInformation.Equipment",
+            "predicate": "located_in",
+            "object_entity": "HospitalLocationInformation.Hospital",
+            "subject_document": "oxygen_distribution_manifold.xml",
+            "object_document": "hospital_locations.xml",
+            "provenance": [
+                {
+                    "subject_source_entity": "EquipmentInformation.Equipment",
+                    "object_source_entity": "HospitalLocationInformation.Hospital.Facilities.Location"
+                }
+            ]
+        },
+        {
+            "subject_entity": "assetAdministrationShells[1].assetAdministrationShell",
+            "predicate": "participates_in",
+            "object_entity": "ProcessDefinition",
+            "subject_document": "oxygen_assets.json",
+            "object_document": "oxygen_distribution_process.xml",
+            "provenance": [
+                {
+                    "subject_source_entity": "assetAdministrationShells[1].assetAdministrationShell.assetInformation",
+                    "object_source_entity": "ProcessDefinition.ProcessStages.ProcessStage[0].InvolvedEquipment"
+                }
+            ]
+        },
+        {
+            "subject_entity": "assetAdministrationShells[2].assetAdministrationShell",
+            "predicate": "participates_in",
+            "object_entity": "ProcessDefinition",
+            "subject_document": "oxygen_assets.json",
+            "object_document": "oxygen_distribution_process.xml",
+            "provenance": [
+                {
+                    "subject_source_entity": "assetAdministrationShells[2].assetAdministrationShell.assetInformation",
+                    "object_source_entity": "ProcessDefinition.ProcessStages.ProcessStage[2].InvolvedEquipment"
+                }
+            ]
+        },
+        {
+            "subject_entity": "EquipmentInformation.Equipment",
+            "predicate": "participates_in",
+            "object_entity": "ProcessDefinition",
+            "subject_document": "oxygen_distribution_manifold.xml",
+            "object_document": "oxygen_distribution_process.xml",
+            "provenance": [
+                {
+                    "subject_source_entity": "EquipmentInformation.Equipment",
+                    "object_source_entity": "ProcessDefinition.ProcessStages.ProcessStage[1].InvolvedEquipment"
+                }
+            ]
+        },
+        {
+            "subject_entity": "OperationsRequest",
+            "predicate": "has_maintenance_target",
+            "object_entity": "EquipmentInformation.Equipment",
+            "subject_document": "oxygen_maintanence_request.xml",
+            "object_document": "oxygen_distribution_manifold.xml",
+            "provenance": [
+                {
+                    "subject_source_entity": "OperationsRequest.EquipmentRequirement[1]",
+                    "object_source_entity": "EquipmentInformation.Equipment"
+                }
+            ]
+        },
+        {
+            "subject_entity": "OperationsRequest",
+            "predicate": "has_maintenance_target",
+            "object_entity": "assetAdministrationShells[0].assetAdministrationShell",
+            "subject_document": "oxygen_maintanence_request.xml",
+            "object_document": "oxygen_assets.json",
+            "provenance": [
+                {
+                    "subject_source_entity": "OperationsRequest.EquipmentRequirement[3]",
+                    "object_source_entity": "assetAdministrationShells[0].assetAdministrationShell.assetInformation"
+                },
+                {
+                    "subject_source_entity": "OperationsRequest.EquipmentRequirement[3]",
+                    "object_source_entity": "assetAdministrationShells[0].assetAdministrationShell.submodels[0].elements[0]"
+                }
+            ]
+        },
+        {
+            "subject_entity": "OperationsRequest",
+            "predicate": "has_maintenance_target",
+            "object_entity": "assetAdministrationShells[1].assetAdministrationShell",
+            "subject_document": "oxygen_maintanence_request.xml",
+            "object_document": "oxygen_assets.json",
+            "provenance": [
+                {
+                    "subject_source_entity": "OperationsRequest.EquipmentRequirement[0]",
+                    "object_source_entity": "assetAdministrationShells[1].assetAdministrationShell.assetInformation"
+                },
+                {
+                    "subject_source_entity": "OperationsRequest.EquipmentRequirement[0]",
+                    "object_source_entity": "assetAdministrationShells[1].assetAdministrationShell.submodels[0].elements[2]"
+                }
+            ]
+        },
+        {
+            "subject_entity": "OperationsRequest",
+            "predicate": "has_maintenance_target",
+            "object_entity": "assetAdministrationShells[2].assetAdministrationShell",
+            "subject_document": "oxygen_maintanence_request.xml",
+            "object_document": "oxygen_assets.json",
+            "provenance": [
+                {
+                    "subject_source_entity": "OperationsRequest.EquipmentRequirement[2]",
+                    "object_source_entity": "assetAdministrationShells[2].assetAdministrationShell.assetInformation"
+                },
+                {
+                    "subject_source_entity": "OperationsRequest.EquipmentRequirement[2]",
+                    "object_source_entity": "assetAdministrationShells[2].assetAdministrationShell.submodels[0]"
+                }
+            ]
+        }
+    ]
+}

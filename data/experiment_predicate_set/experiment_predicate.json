@@ -1,0 +1,24 @@
+{
+    "predicates": [
+        {
+            "name": "supplies",
+            "symmetric": false
+        },
+        {
+            "name": "has_maintenance_target",
+            "symmetric": false
+        },
+        {
+            "name": "connected_to",
+            "symmetric": true
+        },
+        {
+            "name": "located_in",
+            "symmetric": false
+        },
+        {
+            "name": "participates_in",
+            "symmetric": false
+        }
+    ]
+}

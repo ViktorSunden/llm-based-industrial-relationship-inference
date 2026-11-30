@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<HospitalLocationInformation>
+    <Hospital>
+        <LocationID>HOSPITAL-MAIN</LocationID>
+        <Name>Main Hospital</Name>
+        <LocationType>Hospital</LocationType>
+
+        <Wings>
+            <Wing>
+                <LocationID>WestWing</LocationID>
+                <Name>West Wing</Name>
+                <LocationType>ClinicalWing</LocationType>
+
+                <SubLocations>
+                    <Location>
+                        <LocationID>WestWing-ICU</LocationID>
+                        <Name>Intensive Care Unit</Name>
+                        <LocationType>ClinicalDepartment</LocationType>
+                    </Location>
+                    <Location>
+                        <LocationID>WestWing-Respiratory</LocationID>
+                        <Name>Respiratory Care</Name>
+                        <LocationType>ClinicalDepartment</LocationType>
+                    </Location>
+                </SubLocations>
+            </Wing>
+
+            <Wing>
+                <LocationID>EastWing</LocationID>
+                <Name>East Wing</Name>
+                <LocationType>ClinicalWing</LocationType>
+
+                <SubLocations>
+                    <Location>
+                        <LocationID>EastWing-ICU</LocationID>
+                        <Name>East Wing Intensive Care Unit</Name>
+                        <LocationType>ClinicalDepartment</LocationType>
+                    </Location>
+                </SubLocations>
+            </Wing>
+        </Wings>
+
+        <Facilities>
+            <Location>
+                <LocationID>CentralUtilityRoom</LocationID>
+                <Name>Central Utility Room</Name>
+                <LocationType>UtilityRoom</LocationType>
+            </Location>
+        </Facilities>
+    </Hospital>
+</HospitalLocationInformation>

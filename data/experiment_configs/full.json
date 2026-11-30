@@ -1,0 +1,9 @@
+{
+    "chunking_strategy": "fullwindow",
+    "chunk_size": null,
+    "similarity_matching": false,
+    "similarity_threshold": 0.6,
+    "embedding_model": null,
+    "ground_truth_path": "data/ground_truth/experiment_gt.ttl",
+    "predicate_set_path": "data/predicate_set/experiment_predicate.json"
+}
