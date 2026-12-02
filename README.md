@@ -2,7 +2,7 @@
 
 ## Overview
 
-This project investigates the use of large language models (LLMs) to infer relationships between entities represented in heterogeneous industrial data documents, in JSON and XML files.
+This project investigates the use of large language models (LLMs) to infer relationships between entities represented in heterogeneous industrial data documents, specifically JSON and XML files.
 
 Industrial data is often distributed across multiple documents, making it difficult to identify relationships between entities and connect information from different sources. This project explores how LLMs can be used to identify such relationships and represent them in a structured knowledge graph.
 
@@ -21,8 +21,8 @@ The main processing pipeline consists of the following stages:
 3. **Chunk creation:** Divide document content into chunks according to the selected chunking strategy.
 4. **Candidate-pair selection:** Select pairs of chunks from different documents for comparison.
 5. **LLM inference:** Submit selected chunk pairs to an LLM to infer relationships between their entities.
-6. **Response parsing and entity resolution:** Parse and validate the LLM responses and resolve inferred entity references to their corresponding source entities.
-7. **Relationship post-processing:** Process and resolve inferred relationships into representations suitable for graph construction.
+6. **Response parsing and entity resolution:** Parse LLM responses and resolve inferred entity references to their corresponding source entities.
+7. **Relationship post-processing:** Process inferred relationships into representations suitable for graph construction.
 8. **Knowledge graph construction:** Represent the resulting relationships as RDF triples and retain provenance information.
 9. **Evaluation:** Compare inferred relationships against the ground truth using precision, recall and F1-score.
 
@@ -61,6 +61,8 @@ src/
 | `utils` | Configuration loading and supporting utilities |
 
 ## Setup
+
+The project was developed and tested using **Python 3.11.5**.
 
 ### 1. Clone the repository
 
@@ -124,21 +126,23 @@ An experiment requires input documents and an experiment configuration file.
 
 ```bash
 python -m src.main experiment \
-    --input_dir data/documents \
-    --config_file config/experiment.json \
+    --input_dir data/experiment_documents \
+    --config_file data/experiment_configs/window5.json \
     --run_no 1
 ```
 
-Alternatively, individual input files can be specified:
+Alternatively, individual input files can be specified using `--input_files`:
 
 ```bash
 python -m src.main experiment \
-    --input_files data/documents/motor_a.json data/documents/motor_b.json \
-    --config_file config/experiment.json \
+    --input_files data/experiment_documents/document1.json data/experiment_documents/document2.json \
+    --config_file data/experiment_configs/window5.json \
     --run_no 1
 ```
 
 Experiment outputs are stored in separate directories under `results/`, identified by their run number. These directories contain intermediate processing results, knowledge graphs, evaluation results and terminal logs.
+
+**Note:** Each experiment run is identified by the run number specified with `--run_no`. Running an experiment with a run number that has already been used overwrites its previous output file. Use a unique run number for each run to preserve previous results.
 
 ### Generate entity registries
 
@@ -146,7 +150,7 @@ Entity registries can be generated separately:
 
 ```bash
 python -m src.main entity_registry_generation \
-    --input_dir data/documents
+    --input_dir data/experiment_documents
 ```
 
 Alternatively, specific input files can be supplied using `--input_files`.
@@ -157,16 +161,165 @@ The ground-truth generation command verifies a constructed ground-truth JSON fil
 
 ```bash
 python -m src.main ground_truth_generation \
-    --file_path data/ground_truth/ground_truth.json \
-    --input_dir data/documents \
-    --predicate_path data/predicate_set/predicateV1.json
+    --file_path data/experiment_ground_truth/experiment_gt.json \
+    --input_dir data/experiment_documents \
+    --predicate_path data/experiment_predicate_set/experiment_predicate.json
 ```
+
+### Reproducing the Thesis Experiments
+
+The experimental setup used in the thesis is included in the repository under `data/`, containing the input documents, experiment configurations, ground-truth definitions and predicate set.
+
+To reproduce the experiments, run the following commands from the project root directory in the listed order:
+
+1. Generate entity registries using the command above.
+2. Generate the ground-truth knowledge graph using the command above.
+3. Run the eight experiment configurations provided in `data/experiment_configs/`.
+
+The corresponding experiment commands are listed in [`experiments_run.txt`](experiments_run.txt).
+
+Each configuration was evaluated over five independent runs. Use a unique run number for each run to avoid overwriting previous results.
+
+The OpenAI API must be configured as described in the Setup section. LLM inference may produce different results between runs.
+
+## Configuration and Input Files
+
+The pipeline uses configuration files and supporting input files to define experiment settings, reference relationships and the predicates used during relationship inference.
+
+### Experiment Configuration
+
+Each experiment is configured using a JSON file. The configuration specifies the chunking strategy, chunk size, candidate-pair selection settings, and paths to the ground-truth and predicate-set files.
+
+The following example illustrates an entity-based chunking configuration with similarity matching enabled:
+
+```json
+{
+    "chunking_strategy": "entity",
+    "chunk_size": 5,
+    "similarity_matching": true,
+    "similarity_threshold": 0.74,
+    "embedding_model": "baai/bge-small-en-v1.5",
+    "ground_truth_path": "data/experiment_ground_truth/experiment_gt.json",
+    "predicate_set_path": "data/experiment_predicate_set/experiment_predicate.json"
+}
+```
+
+The configuration parameters are described below.
+
+| Parameter | Description |
+|---|---|
+| `chunking_strategy` | Specifies the chunking strategy. Supported strategies are `window`, `fullwindow`, `entity` and `fullrootentity`. |
+| `chunk_size` | Specifies the chunk size. Should be a positive integer for `window` and `entity`. Can be `null` for `fullwindow` and `fullrootentity`. |
+| `similarity_matching` | Enables or disables similarity-based candidate-pair filtering. |
+| `similarity_threshold` | Minimum similarity score required for candidate pairs to be retained. Must be a float between 0 and 1. Only relevant when similarity matching is enabled. |
+| `embedding_model` | Specifies the embedding model used for similarity matching. The model must be compatible with the Python `sentence-transformers` package. |
+| `ground_truth_path` | Path to the ground-truth JSON file used for evaluation. |
+| `predicate_set_path` | Path to the predicate-set JSON file defining the available relationship predicates. |
+
+All parameters must be present in the configuration file. The chunk size and similarity threshold should be set according to the selected strategy and whether similarity matching is enabled.
+
+### Ground-Truth File
+
+The ground-truth file defines the expected relationships between entities across the input documents. It is used during experiment evaluation to compare inferred relationships against a predefined set of known relationships.
+
+The file is provided in JSON format and contains a `ground_truth_relationships` array, where each entry represents one relationship between two entities.
+
+Example:
+
+```json
+{
+    "ground_truth_relationships": [
+        {
+            "subject_entity": "EquipmentInformation.Equipment",
+            "predicate": "located_in",
+            "object_entity": "HospitalLocationInformation.Hospital",
+            "subject_document": "oxygen_distribution_manifold.xml",
+            "object_document": "hospital_locations.xml",
+            "provenance": [
+                {
+                    "subject_source_entity": "EquipmentInformation.Equipment",
+                    "object_source_entity": "HospitalLocationInformation.Hospital.Facilities.Location"
+                }
+            ]
+        }
+    ]
+}
+```
+
+| Field | Description |
+|---|---|
+| `ground_truth_relationships` | Array containing the expected relationships between entities. |
+| `subject_entity` | Entity registry identifier of the subject entity. |
+| `predicate` | Relationship type connecting the subject and object entities. |
+| `object_entity` | Entity registry identifier of the object entity. |
+| `subject_document` | Filename of the document containing the subject entity. |
+| `object_document` | Filename of the document containing the object entity. |
+| `provenance` | Array describing the source entities that provide evidence for the relationship. |
+| `subject_source_entity` | Entity path identifying the source information supporting the subject side of the relationship. |
+| `object_source_entity` | Entity path identifying the source information supporting the object side of the relationship. |
+
+The subject and object entity identifiers must correspond to entities available in the generated entity registries. Document filenames must correspond to the documents from which those entities originate.
+
+A relationship can contain multiple provenance entries when several pieces of source information support it. Predicates should be consistent with the relationship types defined in the predicate-set file.
+
+### Predicate-Set File
+
+The predicate-set file defines the predicates that can be used to describe relationships between entities. These predicates provide the vocabulary used during relationship inference and graph construction.
+
+The file is provided in JSON format and contains a `predicates` array. Each entry defines a predicate and whether it is symmetric.
+
+Example:
+
+```json
+{
+    "predicates": [
+        {
+            "name": "supplies",
+            "symmetric": false
+        },
+        {
+            "name": "has_maintenance_target",
+            "symmetric": false
+        },
+        {
+            "name": "connected_to",
+            "symmetric": true
+        },
+        {
+            "name": "located_in",
+            "symmetric": false
+        },
+        {
+            "name": "participates_in",
+            "symmetric": false
+        }
+    ]
+}
+```
+
+| Field | Description |
+|---|---|
+| `predicates` | Array containing the available relationship predicates. |
+| `name` | Name identifying the predicate. |
+| `symmetric` | Boolean indicating whether the predicate is symmetric. `true` means the relationship has no direction, while `false` means it is directed. |
+
+The symmetry information is used during evaluation to account for the directionality of relationships. It is not included in the information provided to the LLM.
+
+When adapting the pipeline to a new dataset, the predicate set should contain the relationship types relevant to that dataset.
+
+### Input Documents and Entity Registries
+
+The pipeline accepts JSON and XML documents as input. During preprocessing, the documents are parsed and used to generate entity registries, which provide a structured representation of the entities and their associated information.
+
+Entity registries are subsequently used during chunk creation, candidate-pair selection, relationship inference and entity resolution.
+
+When using a new dataset, place the input documents in the designated input directory and generate the corresponding entity registries before running experiments. Depending on the structure of the documents, adjustments to the preprocessing or entity-identification logic may be required.
 
 ## Pipeline Components
 
 ### Document Loading and Parsing
 
-The pipeline supports JSON and XML documents. Input documents are parsed and transformed into an internal representation used by the subsequent processing stages.
+The pipeline supports JSON and XML documents. Input documents are parsed and transformed into an internal representation used by subsequent processing stages.
 
 ### Entity Registries
 
@@ -174,10 +327,11 @@ Entity registries identify entities within each document and retain information 
 
 ### Chunking Strategies
 
-The pipeline supports three chunking strategies:
+The pipeline supports four chunking strategies:
 
-- **Full:** Processes the full document content as a single chunk.
+- **Full-window:** Processes the full document content as a single chunk.
 - **Window:** Divides document content into chunks using a window-based approach.
+- **Full-root-entity:** Processes the full content associated with root entities.
 - **Entity:** Creates chunks based on identified entities and their associated information.
 
 The selected strategy and its parameters are specified in the experiment configuration.
@@ -206,35 +360,6 @@ The implementation uses RDF graphs to represent relationships, but does not impl
 
 ## Experiments and Evaluation
 
-### Experiment Configuration
-
-Experiments are configured using a JSON configuration file.
-
-Example:
-
-```json
-{
-    "chunking_strategy": "full",
-    "chunk_size": 10,
-    "similarity_matching": false,
-    "similarity_threshold": 0.7,
-    "ground_truth_path": "data/ground_truth/ground_truth.ttl",
-    "predicate_set_path": "data/predicate_set/predicateV1.json"
-}
-```
-
-The configuration specifies the chunking strategy, chunk size, candidate-pair selection settings, ground-truth graph path and predicate-set path.
-
-### Ground Truth
-
-The ground truth defines the expected relationships between entities across the input documents. It is supplied as a JSON file and converted into a knowledge graph representation for evaluation.
-
-Each relationship specifies its subject entity, predicate, object entity, source documents and provenance information.
-
-Ground-truth entities must correspond to entities identifiable in the supplied source documents.
-
-### Evaluation Metrics
-
 Inferred relationships are evaluated against the ground-truth relationships using the following metrics:
 
 - **Precision:** The proportion of inferred relationships that match the ground truth.
@@ -244,12 +369,6 @@ Inferred relationships are evaluated against the ground-truth relationships usin
 The evaluation identifies true positives, false positives and false negatives.
 
 Candidate-pair filtering is also evaluated to investigate how many ground-truth relationships are affected when candidate pairs are removed.
-
-### Reproducing Experiments
-
-To reproduce an experiment, use the same input documents, ground-truth definitions, predicate set and experiment configuration.
-
-The OpenAI model and its configuration should also be kept consistent when comparing results. However, LLM inference may be non-deterministic, meaning repeated runs can produce different results even when using the same configuration.
 
 ## Supported Data and Limitations
 

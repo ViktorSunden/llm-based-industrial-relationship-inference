@@ -1,0 +1,33 @@
+# Generate entity registries from the experimental documents
+python -m src.main entity_registry_generation --input_dir data/experiment_documents
+
+# Generate the ground-truth knowledge graph
+python -m src.main ground_truth_generation --file_path data/experiment_ground_truth/experiment_gt.json --input_dir data/experiment_documents --predicate_path data/experiment_predicate_set/experiment_predicate.json
+
+**Note:** Each experiment run is identified by the run number specified with `--run_no`. 
+If an experiment is run using a run number that has already been used, its previous output file will be overwritten.
+Use a unique run number for each run to preserve previous results.
+
+# Experiment 1: Full-window chunking (no similarity matching)
+python -m src.main experiment --input_dir data/experiment_documents --config_file data/experiment_configs/full_window.json --run_no 1
+
+# Experiment 2: Window-based chunking (window size 5)
+python -m src.main experiment --input_dir data/experiment_documents --config_file data/experiment_configs/window5.json --run_no 2
+
+# Experiment 3: Window-based chunking (window size 10)
+python -m src.main experiment --input_dir data/experiment_documents --config_file data/experiment_configs/window10.json --run_no 3
+
+# Experiment 4: Window-based chunking (window size 15)
+python -m src.main experiment --input_dir data/experiment_documents --config_file data/experiment_configs/window15.json --run_no 4
+
+# Experiment 5: Full-root-entity chunking (no similarity matching)
+python -m src.main experiment --input_dir data/experiment_documents --config_file data/experiment_configs/full_entity.json --run_no 5
+
+# Experiment 6: Entity-based chunking (chunk size 5)
+python -m src.main experiment --input_dir data/experiment_documents --config_file data/experiment_configs/entity5.json --run_no 6
+
+# Experiment 7: Entity-based chunking (chunk size 10)
+python -m src.main experiment --input_dir data/experiment_documents --config_file data/experiment_configs/entity10.json --run_no 7
+
+# Experiment 8: Entity-based chunking (chunk size 15)
+python -m src.main experiment --input_dir data/experiment_documents --config_file data/experiment_configs/entity15.json --run_no 8
