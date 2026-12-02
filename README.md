@@ -62,7 +62,11 @@ src/
 
 ## Setup
 
-The project was developed and tested using **Python 3.11.5**.
+### Requirements
+
+Python 3.11 (stable release; tested with Python 3.11.5 and 3.11.18)
+
+OpenAI API key
 
 ### 1. Clone the repository
 
@@ -94,7 +98,7 @@ source .venv/bin/activate
 ### 3. Install dependencies
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
 ### 4. Configure the OpenAI API
@@ -102,8 +106,8 @@ pip install -r requirements.txt
 Create a `.env` file in the project root:
 
 ```dotenv
-OPENAI_API_KEY=your_api_key_here
-OPENAI_MODEL=your_model_here
+OPENAI_API_KEY="your_api_key_here"
+OPENAI_MODEL="your_model_here"
 ```
 
 Replace the placeholder values with your OpenAI API key and the model you intend to use.
@@ -142,7 +146,10 @@ python -m src.main experiment \
 
 Replace the example paths with the actual input document paths.
 
-Experiment outputs are stored in separate directories under `results/`, identified by their run number. These directories contain intermediate processing results, knowledge graphs, evaluation results and terminal logs.
+Experiment outputs are stored in separate directories under `results/`, identified by their run number. These directories contain intermediate processing results, knowledge graphs, evaluation results and terminal logs. 
+
+The final evaluation results is stored in:
+`results/run_(your_run_number)/evaluation_results/results.json`
 
 **Note:** Each experiment run is identified by the run number specified with `--run_no`. Running an experiment with a run number that has already been used overwrites its previous output file. Use a unique run number for each run to preserve previous results.
 
@@ -171,6 +178,8 @@ python -m src.main ground_truth_generation \
 ### Reproducing the Thesis Experiments
 
 The experimental setup used in the thesis is included in the repository under `data/`, containing the input documents, experiment configurations, ground-truth definitions and predicate set.
+
+The experiments used the OPENAI model gpt-5.1, make sure to have OPENAI_MODEL="gpt-5.1" in the .env file.
 
 The experiments use a synthetic industrial dataset consisting of **five documents and 18 ground-truth relationships**. Different chunking strategies and configurations are compared across five independent runs per configuration.
 
@@ -262,7 +271,8 @@ Example:
 | `subject_source_entity` | Entity path identifying the source information supporting the subject side of the relationship. |
 | `object_source_entity` | Entity path identifying the source information supporting the object side of the relationship. |
 
-The subject and object entity identifiers must correspond to entities available in the generated entity registries. Document filenames must correspond to the documents from which those entities originate.
+The subject and object entity identifiers must correspond to entities available in the generated entity registries, else the ground truth generation will throw an error. 
+Document filenames must correspond to the documents from which those entities originate.
 
 A relationship can contain multiple provenance entries when several pieces of source information support it. Predicates should be consistent with the relationship types defined in the predicate-set file.
 

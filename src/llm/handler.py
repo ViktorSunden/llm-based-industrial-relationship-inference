@@ -59,7 +59,7 @@ def llm_infer_chunkpairs(chunkpairs: List[ChunkPair], strategy: ChunkingMethod, 
     for pair in chunkpairs:
 
 
-        if strategy == ChunkingMethod.ENTITY:
+        if strategy in (ChunkingMethod.ENTITY, ChunkingMethod.FULLROOTENTITY):
             prompt_text = create_entity_prompt(pair, predicate_set)
     
         else:

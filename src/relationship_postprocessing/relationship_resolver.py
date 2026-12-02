@@ -74,7 +74,7 @@ def response_to_entities_handler(
         for response in document_responses:
             parsed_triples.extend(parse_response_to_triples(response))
 
-        if chunking_strategy is not ChunkingMethod.ENTITY:
+        if chunking_strategy in (ChunkingMethod.WINDOW, ChunkingMethod.FULLWINDOW):
             parsed_triples, removed_duplicates = collapse_path_to_entity(parsed_triples)
             deduplicated_relationships.extend(removed_duplicates)
 
