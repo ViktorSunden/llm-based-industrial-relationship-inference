@@ -67,8 +67,8 @@ The project was developed and tested using **Python 3.11.5**.
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/ViktorSunden/thesis_provenance_graph_ai.git
-cd thesis_provenance_graph_ai
+git clone https://github.com/ViktorSunden/llm-based-industrial-relationship-inference.git
+cd llm-based-industrial-relationship-inference
 ```
 
 ### 2. Create a virtual environment
@@ -135,10 +135,12 @@ Alternatively, individual input files can be specified using `--input_files`:
 
 ```bash
 python -m src.main experiment \
-    --input_files data/experiment_documents/document1.json data/experiment_documents/document2.json \
+    --input_files path/to/document1.json path/to/document2.json \
     --config_file data/experiment_configs/window5.json \
     --run_no 1
 ```
+
+Replace the example paths with the actual input document paths.
 
 Experiment outputs are stored in separate directories under `results/`, identified by their run number. These directories contain intermediate processing results, knowledge graphs, evaluation results and terminal logs.
 
@@ -169,6 +171,8 @@ python -m src.main ground_truth_generation \
 ### Reproducing the Thesis Experiments
 
 The experimental setup used in the thesis is included in the repository under `data/`, containing the input documents, experiment configurations, ground-truth definitions and predicate set.
+
+The experiments use a synthetic industrial dataset consisting of **five documents and 18 ground-truth relationships**. Different chunking strategies and configurations are compared across five independent runs per configuration.
 
 To reproduce the experiments, run the following commands from the project root directory in the listed order:
 
