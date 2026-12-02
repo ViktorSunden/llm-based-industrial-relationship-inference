@@ -112,6 +112,8 @@ OPENAI_MODEL="your_model_here"
 
 Replace the placeholder values with your OpenAI API key and the model you intend to use.
 
+**API usage and costs:** Running experiments sends requests to the OpenAI API. These requests may incur costs depending on the selected model and the amount of input and output tokens. Check the current OpenAI API pricing before running the experiments, particularly when reproducing all five runs for each configuration.
+
 Do not commit the `.env` file or expose your API key.
 
 ## Running the Pipeline
@@ -179,21 +181,19 @@ python -m src.main ground_truth_generation \
 
 The experimental setup used in the thesis is included in the repository under `data/`, containing the input documents, experiment configurations, ground-truth definitions and predicate set.
 
-The experiments used the OPENAI model gpt-5.1, make sure to have OPENAI_MODEL="gpt-5.1" in the .env file.
+The experiments use a synthetic industrial dataset consisting of five documents and 18 ground-truth relationships. Eight experiment configurations are compared, with each configuration evaluated over five independent runs.
 
-The experiments use a synthetic industrial dataset consisting of **five documents and 18 ground-truth relationships**. Different chunking strategies and configurations are compared across five independent runs per configuration.
-
-To reproduce the experiments, run the following commands from the project root directory in the listed order:
+To reproduce the experiments, run the following steps from the project root directory:
 
 1. Generate entity registries using the command above.
 2. Generate the ground-truth knowledge graph using the command above.
-3. Run the eight experiment configurations provided in `data/experiment_configs/`.
+3. Run each of the eight experiment configurations in data/experiment_configs/ five times.
 
-The corresponding experiment commands are listed in [`experiments_run.txt`](experiments_run.txt).
+The experiment commands are listed in experiments_run.txt. These commands show one execution per configuration; to reproduce the full experimental setup, each configuration must be executed five times.
 
-Each configuration was evaluated over five independent runs. Use a unique run number for each run to avoid overwriting previous results.
+Assign a unique run number to every execution. For example, the 40 experiment runs can use run numbers 1–40. Reusing a run number overwrites its previous output.
 
-The OpenAI API must be configured as described in the Setup section. LLM inference may produce different results between runs.
+The OpenAI API must be configured as described in the Setup section. The experiments used the OpenAI model gpt-5.1, so set OPENAI_MODEL="gpt-5.1" in the .env file. LLM inference may produce different results between runs.
 
 ## Configuration and Input Files
 
@@ -212,7 +212,7 @@ The following example illustrates an entity-based chunking configuration with si
     "similarity_matching": true,
     "similarity_threshold": 0.74,
     "embedding_model": "baai/bge-small-en-v1.5",
-    "ground_truth_path": "data/experiment_ground_truth/experiment_gt.json",
+    "ground_truth_path": "data/experiment_ground_truth/experiment_gt.ttl",
     "predicate_set_path": "data/experiment_predicate_set/experiment_predicate.json"
 }
 ```
@@ -226,7 +226,7 @@ The configuration parameters are described below.
 | `similarity_matching` | Enables or disables similarity-based candidate-pair filtering. |
 | `similarity_threshold` | Minimum similarity score required for candidate pairs to be retained. Must be a float between 0 and 1. Only relevant when similarity matching is enabled. |
 | `embedding_model` | Specifies the embedding model used for similarity matching. The model must be compatible with the Python `sentence-transformers` package. |
-| `ground_truth_path` | Path to the ground-truth JSON file used for evaluation. |
+| `ground_truth_path` | Path to the generated ground-truth knowledge graph in Turtle (`.ttl`) format, used for evaluation. |
 | `predicate_set_path` | Path to the predicate-set JSON file defining the available relationship predicates. |
 
 All parameters must be present in the configuration file. The chunk size and similarity threshold should be set according to the selected strategy and whether similarity matching is enabled.
@@ -386,30 +386,30 @@ Candidate-pair filtering is also evaluated to investigate how many ground-truth 
 
 ## Supported Data and Limitations
 
-The current implementation has the following limitations:
+The current implementation has several limitations:
 
 - **JSON:** Root-level primitive values and root-level arrays are not supported.
-- **XML:** Namespaces and mixed content are not fully supported.
-- **Document identification:** Documents are identified by filename, so filenames must be unique within an experiment.
-- **Predicate coverage:** Inferred relationships are restricted to a predefined set of predicates.
-- **LLM dependence:** Results may vary depending on the model, prompt and model version.
-- **API support:** The implementation currently supports the OpenAI API; other API providers are not integrated.
-- **Candidate selection:** Similarity-based filtering may exclude relevant candidate pairs or retain weakly related pairs.
-- **Graph representation:** Relationships are primarily represented between root entities, limiting the granularity of direct graph queries.
-- **Incremental processing:** Updating or re-evaluating relationships when source documents change is not fully implemented.
+- **XML:** XML namespaces and mixed content are not fully supported.
+- **Document identification:** Documents are identified by filename, requiring filenames to be unique within an experiment.
+- **Predicate coverage:** Relationship inference is limited to a predefined predicate set, which may not cover all relevant relationships in a given dataset.
+- **LLM dependence:** Inference results may vary depending on the selected model, prompt and model version.
+- **API support:** The implementation currently uses the OpenAI API and does not provide integration with other LLM providers.
+- **Candidate selection:** Similarity-based filtering may exclude relevant candidate pairs or retain pairs that do not contain meaningful relationships.
+- **Incremental processing:** The pipeline does not fully support updating existing results when source documents or their contents change. Consequently, entire experiments must be rerun to account for changes in the input data.
+- **Knowledge graph representation and querying:** The knowledge graph represents relationships between root entities and retains links to their corresponding source entities through provenance records. However, individual source values are not represented as separate nodes or relationships in the knowledge graph. Consequently, graph querying is limited to the implemented root-entity and entity representations and does not support querying individual source values.
 
 ## Future Improvements
 
-Potential areas for further development include:
+Several areas could be explored to address these limitations and further develop the pipeline:
 
-- Supporting additional JSON and XML structures, as well as other data formats.
-- Improving document identification through persistent unique identifiers.
-- Exploring alternative candidate-pair selection methods.
-- Extending the predicate vocabulary where necessary.
-- Supporting hybrid root-level and property-level graph representations.
-- Evaluating the pipeline using real industrial documents and data sources.
-- Implementing incremental updates when source documents change or are added.
-- Supporting additional LLM API providers.
+- **Improved document parsing:** Extend support for JSON and XML structures, including root-level arrays, XML namespaces and mixed content.
+- **Candidate selection:** Investigate alternative candidate-pair selection methods and improve similarity-based filtering to reduce the risk of excluding relevant pairs while limiting unnecessary LLM requests.
+- **Knowledge graph representation and querying:** Extend the graph representation to include more granular relationships involving individual source entities and values. This could be complemented by querying capabilities that allow individual values and their relationships to be retrieved.
+- **Chunking strategies and chunk sizes:** Explore additional chunking strategies and evaluate a wider range of chunk sizes to investigate how different segmentation approaches affect relationship inference.
+- **Entity representations:** Investigate alternative entity representations adapted to different industrial data structures, potentially allowing the pipeline to handle different levels of entity nesting and document complexity more effectively.
+- **Evaluation on real-world data:** Evaluate the pipeline using real industrial documents to investigate its applicability beyond the synthetic dataset used in this project.
+- **Incremental processing:** Investigate mechanisms for updating the knowledge graph and re-evaluating affected relationships when source documents change, without having to rerun entire experiments.
+- **LLM integration:** Explore support for additional LLM providers and compare their performance in the relationship inference task.
 
 ## License
 
