@@ -231,6 +231,119 @@ The configuration parameters are described below.
 
 All parameters must be present in the configuration file. The chunk size and similarity threshold should be set according to the selected strategy and whether similarity matching is enabled.
 
+### Input Documents and Entity Registries
+
+The pipeline accepts JSON and XML documents as input. Each document must have a unique filename within the experiment and contain entities that can be identified by the entity-identification and registration components.
+
+During preprocessing, documents are parsed and used to generate entity registries. These registries provide structured representations of the identified entities and their associated information. They are subsequently used during chunk creation, candidate-pair selection, relationship inference and entity resolution.
+
+When using a new dataset, place the input JSON and XML files in your chosen location. The pipeline supports both individual file paths and a directory containing multiple input files. Generate the corresponding entity registries and ground-truth knowledge graph before running experiments. Depending on the document structure, adjustments to the preprocessing or entity-identification logic may be required.
+
+**Example source documents:**
+
+**JSON Example:**
+
+```json
+{
+    "assetAdministrationShells": [
+        {
+            "assetAdministrationShell": {
+                "idShort": "OxygenPressureTransmitter",
+                "assetInformation": {
+                    "globalAssetId": "urn:example:asset:PT-201"
+                },
+                "submodels": [
+                    {
+                        "idShort": "Identification",
+                        "elements": [
+                            {"idShort": "EquipmentID", "value": "PT-201"},
+                            {"idShort": "EquipmentType", "value": "PressureTransmitter"}
+                        ]
+                    },
+                    {
+                        "idShort": "InstallationData",
+                        "elements": [
+                            {"idShort": "Location", "value": "CentralUtilityRoom"},
+                            {"idShort": "ConnectedEquipment", "value": "MGN-201"}
+                        ]
+                    }
+                ]
+            }
+        }
+    ]
+}
+```
+
+**XML Example:**
+
+```xml
+<EquipmentInformation>
+    <Equipment>
+        <ID>MGN-201</ID>
+        <Name>Medical Oxygen Distribution Manifold</Name>
+        <EquipmentClass>MedicalGasDistributionManifold</EquipmentClass>
+        <Location>CentralUtilityRoom</Location>
+        <Status>Operational</Status>
+    </Equipment>
+</EquipmentInformation>
+```
+
+Example registered entities:
+
+After preprocessing, the documents are converted into entity registries. The following examples show how the two entities from the source documents are represented in their respective registries.
+
+JSON document – Oxygen Pressure Transmitter:
+
+```json
+{
+    "entity_id": "assetAdministrationShells[0].assetAdministrationShell",
+    "root_entity_id": "assetAdministrationShells[0].assetAdministrationShell",
+    "parent_entity_id": null,
+    "attributes": [
+        {
+            "name": "idShort",
+            "value": "OxygenPressureTransmitter"
+        }
+    ]
+}
+```
+
+XML document – Medical Oxygen Distribution Manifold:
+
+```json
+{
+    "entity_id": "EquipmentInformation.Equipment",
+    "root_entity_id": "EquipmentInformation.Equipment",
+    "parent_entity_id": null,
+    "attributes": [
+        {
+            "name": "ID",
+            "value": "MGN-201"
+        },
+        {
+            "name": "Name",
+            "value": "Medical Oxygen Distribution Manifold"
+        },
+        {
+            "name": "EquipmentClass",
+            "value": "MedicalGasDistributionManifold"
+        },
+        {
+            "name": "Location",
+            "value": "CentralUtilityRoom"
+        },
+        {
+            "name": "Status",
+            "value": "Operational"
+        }
+    ]
+}
+```
+
+Each registered entity contains an identifier representing its location in the source document, a reference to its root entity, an optional parent entity, and a collection of extracted attributes. The entity identifiers represent the entity's location in the original document structure.
+
+In this example, the JSON entity represents an oxygen pressure transmitter, while the XML entity represents the medical oxygen distribution manifold. Other entities and nested elements from the documents are also registered. These representations provide the structured information used by the pipeline during chunk creation, candidate-pair selection, and LLM-based relationship inference.
+
 ### Ground-Truth File
 
 The ground-truth file defines the expected relationships between entities across the input documents. It is used during experiment evaluation to compare inferred relationships against a predefined set of known relationships.
@@ -321,14 +434,6 @@ The symmetry information is used during evaluation to account for the directiona
 
 When adapting the pipeline to a new dataset, the predicate set should contain the relationship types relevant to that dataset.
 
-### Input Documents and Entity Registries
-
-The pipeline accepts JSON and XML documents as input. During preprocessing, the documents are parsed and used to generate entity registries, which provide a structured representation of the entities and their associated information.
-
-Entity registries are subsequently used during chunk creation, candidate-pair selection, relationship inference and entity resolution.
-
-When using a new dataset, place the input documents in the designated input directory and generate the corresponding entity registries before running experiments. Depending on the structure of the documents, adjustments to the preprocessing or entity-identification logic may be required.
-
 ## Pipeline Components
 
 ### Document Loading and Parsing
@@ -413,4 +518,4 @@ Several areas could be explored to address these limitations and further develop
 
 ## License
 
-This project is under the MIT License. See the LICENSE file for the full license text.
+This project is licensed under the MIT License. See the LICENSE file for the full license text.
