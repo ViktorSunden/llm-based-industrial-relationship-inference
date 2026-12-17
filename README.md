@@ -413,4 +413,4 @@ Several areas could be explored to address these limitations and further develop
 
 ## License
 
-No license has currently been specified for this project.
+This project is under the MIT License. See the LICENSE file for the full license text.
